@@ -138,6 +138,7 @@ def _ar_page(src, cfg):
   .bot img{display:none}
   #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 140px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
   #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
+  .scale{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 82px);padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);font-size:12px;pointer-events:none}
   .legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);padding:8px 8px 6px;border-radius:10px;background:rgba(0,0,0,.5);
     font-size:10.5px;line-height:1.15;pointer-events:none}
   .legend[hidden]{display:none}
@@ -154,6 +155,7 @@ def _ar_page(src, cfg):
 <div class="top"><b>__TITLE__</b><span>__SUB__</span></div>
 __LEGEND__
 <div id="msg">正在開啟相機…</div>
+<div id="scale" class="scale"></div>
 <div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="reset" class="alt" type="button">重設視角</button><button id="pause" class="alt" type="button">暫停旋轉</button>__EXTRA__<a class="alt" href="__BACK__">設備總覽</a></div>
 <script type="module">
 import * as THREE from 'three';
@@ -165,7 +167,8 @@ const FILES = __FILES__;
 const CFG = __CFG__;
 const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, the CFG.down edge pointing down
 const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
-const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
+const LONG_FOV = 66;                  // a phone's main camera: field of view along the picture's long side (deg)
+const REAL_D = 0.40;                  // 1:1 = the size the real thing has 40 cm in front of the lens
 
 // ---- the camera feed behind
 const msg = document.getElementById('msg');
@@ -195,7 +198,7 @@ const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(0.4, 0.8, 1); scene.add(sun);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
-const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10);
+const camera = new THREE.PerspectiveCamera(LONG_FOV, 1, 0.01, 10);
 
 const user = new THREE.Group();      // the viewer's own turning: a free trackball, any direction, all the way round
 const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
@@ -272,14 +275,16 @@ new GLTFLoader().load(MODEL, g => {
   fit();
 }, undefined, () => { msg.textContent = '模型載入失敗，請重新整理。'; });
 
-// distance: as far as a real board would be to fill about 70 % of the narrower side (at least 25 cm)
+// true scale: the same field of view as the camera picture behind (it fills the screen along its long side, the
+// way object-fit: cover shows it), and the model 40 cm away, so it looks as big as the real one held there; every
+// model at the same distance, so the Yagi comes out as much bigger than the B210 as it really is
 function fit() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  const v = VFOV * Math.PI / 180, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-  const narrow = Math.min(v, hf);
-  baseD = Math.max(0.25, radius / (0.7 * Math.tan(narrow / 2)));
+  const t = Math.tan(LONG_FOV * Math.PI / 360);
+  camera.fov = (h >= w ? LONG_FOV : 2 * Math.atan(t * h / w) * 180 / Math.PI);
+  baseD = REAL_D;
   applyZoom();
 }
 // zoom: the camera moves nearer / farther along the line to the board, so it stays in the middle at any size
@@ -291,6 +296,8 @@ function applyZoom() {
   camera.position.set(0, 0, d); camera.lookAt(0, 0, 0);
   camera.near = Math.max(0.002, d / 30); camera.far = d * 30;
   camera.updateProjectionMatrix();
+  const sc = document.getElementById('scale');
+  if (sc) sc.textContent = Math.abs(zoom - 1) < 0.02 ? '1:1（鏡頭前 40 cm 的實際大小）' : `${zoom.toFixed(1)}× 實際大小`;
 }
 addEventListener('resize', fit);
 

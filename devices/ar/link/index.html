@@ -36,9 +36,9 @@
 </head><body>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
-<div class="top"><b>GeoTrust 完整鏈路</b><span>F459 Lab · 筆電 → USB 3.0 → USRP B210 → SMA 同軸線 → 印刷式 Yagi-Uda · 拖曳 360° 轉動 · 雙指縮放</span></div>
+<div class="top"><b>GeoTrust 完整鏈路</b><span>F459 Lab · MSI GE65 Raider → USB 3.0 → USRP B210 → SMA 同軸線 → 印刷式 Yagi-Uda · 拖曳 360° 轉動 · 雙指縮放</span></div>
 <div id="scale" class="scale"></div>
-<div class="chain">① 筆電：GeoTrust 合成 GPS／北斗基頻訊號<br><i>↓ USB 3.0</i><br>② USRP B210：升頻到 L1 / B1 射頻<br><i>↓ SMA 同軸線（TX/RX A）</i><br>③ Yagi-Uda：定向發射，主波束朝尖端</div>
+<div class="chain">① MSI GE65 Raider：GeoTrust 合成 GPS／北斗基頻訊號<br><i>↓ USB 3.0</i><br>② USRP B210：升頻到 L1 / B1 射頻<br><i>↓ SMA 同軸線（TX/RX A）</i><br>③ Yagi-Uda：定向發射，主波束朝尖端</div>
 <div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>
 <div id="msg">正在開啟相機…</div>
 <div class="bot"><button id="reset" type="button">重設視角</button><button id="pause" type="button">暫停旋轉</button>
@@ -49,7 +49,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const B210 = '../../../models/usrp-b210.glb?v=5dc2680e', YAGI = '../../../models/yagi-printed.glb?v=84698f10', LOGO = '../../../logo.png?v=18720d68';
+const B210 = '../../../models/usrp-b210.glb?v=5dc2680e', YAGI = '../../../models/yagi-printed.glb?v=84698f10', LOGO = '../../../logo.png?v=18720d68', GE65 = '../../../models/ar/ge65-';
 const B210_YAW = 18 * Math.PI / 180;    // the B210 turned a little on the table, not squared up
 const YAGI_ELEV = 40 * Math.PI / 180;   // the antenna's beam 40 deg above the horizon, pointing on from the B210's RF edge
 const LONG_FOV = 66;                  // a phone's main camera: field of view along the picture's long side (deg)
@@ -108,57 +108,96 @@ ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; rig.add(ground);
 const mat = (c, m = 0, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
 const shadowed = o => o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
 
-// ---- the laptop (generic aluminium, 14", GeoTrust on the screen), left of the table, facing the viewer
-const LAP = { w: 0.320, d: 0.222, t: 0.016, lid: 0.006, open: 110 };
+// ---- the laptop: MSI GE65 Raider 9SF (MSI spec: 357.7 x 248 x 26.9 mm), its deck, lid and underside from MSI's own
+// product photos (straightened to those sizes), the GeoTrust logo on its 15.6" screen, the RGB light bar on the front
+const LAP = { w: 0.3577, d: 0.248, base: 0.0205, lid: 0.0064, open: 112, port: [0.3577 / 2, 0.0105, 0.035] };
 const laptop = new THREE.Group(); rig.add(laptop);
-laptop.position.set(-0.15, 0, -0.06);
+laptop.position.set(-0.17, 0, -0.075);
 {
-  const alu = mat(0xb9bcc1, 0.85, 0.38), dark = mat(0x1b1c1f, 0.2, 0.6);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(LAP.w, LAP.t, LAP.d), alu); base.position.y = LAP.t / 2; laptop.add(base);
-  const kb = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.86, LAP.d * 0.42), dark);   // keyboard well
-  kb.rotation.x = -Math.PI / 2; kb.position.set(0, LAP.t + 0.0002, -LAP.d * 0.14); laptop.add(kb);
-  const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0158, 0.0012, 0.0152), mat(0x26272b, 0.1, 0.7), 14 * 6);
-  let k = 0; const mtx = new THREE.Matrix4();
-  for (let row = 0; row < 6; row++) for (let col = 0; col < 14; col++) {
-    mtx.makeTranslation(-LAP.w * 0.43 + 0.0098 + col * 0.0193, LAP.t + 0.0008, -LAP.d * 0.14 - LAP.d * 0.21 + 0.0102 + row * 0.0172);
-    keys.setMatrixAt(k++, mtx);
-  }
-  laptop.add(keys);
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.115, 0.072), mat(0xaeb1b6, 0.6, 0.3));
-  pad.rotation.x = -Math.PI / 2; pad.position.set(0, LAP.t + 0.0002, LAP.d * 0.28); laptop.add(pad);
-  // USB-C / USB-A port on the right side, where the cable leaves
-  const port = new THREE.Mesh(new THREE.BoxGeometry(0.001, 0.0045, 0.012), mat(0x050505, 0, 0.8));
-  port.position.set(LAP.w / 2 + 0.0004, LAP.t * 0.5, 0.01); laptop.add(port);
-  // lid on the back hinge, opened LAP.open degrees
-  const hinge = new THREE.Group(); hinge.position.set(0, LAP.t, -LAP.d / 2); laptop.add(hinge);
+  const tl = new THREE.TextureLoader();
+  const tx = url => { const t = tl.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const body = mat(0x16171a, 0.35, 0.55);
+  const base = new THREE.Mesh(new RoundedBoxGeometry(LAP.w, LAP.base, LAP.d, 4, 0.004), body);
+  base.position.y = LAP.base / 2; laptop.add(base);
+  const plane = (w, h, map, rough = 0.6) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0.2 }));
+  // deck (photo top-down: the hinge side up) -> base top, rear at -Z
+  const deck = plane(LAP.w - 0.002, LAP.d - 0.002, tx(GE65 + 'deck.jpg'), 0.55);
+  deck.geometry.rotateX(-Math.PI / 2); deck.position.y = LAP.base + 0.0002; laptop.add(deck);
+  // underside (photo from behind: rear edge up, its left = +X) -> base bottom
+  const bot = plane(LAP.w - 0.004, LAP.d - 0.004, tx(GE65 + 'bottom.jpg'), 0.8);
+  bot.geometry.rotateX(Math.PI / 2); bot.geometry.rotateY(Math.PI); bot.position.y = -0.0002; laptop.add(bot);
+  // RGB light bar along the front lip
+  const lc = document.createElement('canvas'); lc.width = 512; lc.height = 8;
+  const lx = lc.getContext('2d'), lg = lx.createLinearGradient(0, 0, 512, 0);
+  ['#ff2a55', '#ffb000', '#4dff6a', '#22d3ff', '#6a5cff', '#ff3df0', '#ff2a55'].forEach((c, n, a) => lg.addColorStop(n / (a.length - 1), c));
+  lx.fillStyle = lg; lx.fillRect(0, 0, 512, 8);
+  const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.86, 0.0022), new THREE.MeshBasicMaterial({ map: lt, toneMapped: false }));
+  bar.position.set(0, 0.0045, LAP.d / 2 + 0.0004); laptop.add(bar);
+  // ports on the right side (USB-A Gen2 where the cable to the B210 goes in, USB-A, USB-C, SD) and rear exhaust grilles
+  const dark = mat(0x050506, 0, 0.8);
+  const box = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), dark); b.position.set(x, y, z); laptop.add(b); return b; };
+  box(0.0012, 0.0052, 0.0128, LAP.w / 2 + 0.0002, LAP.port[1], LAP.port[2]);
+  box(0.0012, 0.0052, 0.0128, LAP.w / 2 + 0.0002, LAP.port[1], LAP.port[2] - 0.022);
+  box(0.0012, 0.0030, 0.0090, LAP.w / 2 + 0.0002, LAP.port[1], LAP.port[2] - 0.041);
+  box(0.0012, 0.0022, 0.0250, LAP.w / 2 + 0.0002, LAP.port[1], LAP.port[2] + 0.030);
+  for (const sgn of [-1, 1]) box(0.075, 0.009, 0.0012, sgn * 0.105, 0.0105, -LAP.d / 2 - 0.0002);
+  // the lid on its hinge, opened LAP.open degrees
+  const hinge = new THREE.Group(); hinge.position.set(0, LAP.base, -LAP.d / 2 + 0.006); laptop.add(hinge);
   const lid = new THREE.Group(); hinge.add(lid);
-  lid.rotation.x = -LAP.open * Math.PI / 180;                       // closed = lying on the base toward the front; open 110 deg
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(LAP.w, LAP.lid, LAP.d), alu); shell.position.set(0, LAP.lid / 2, LAP.d / 2); lid.add(shell);
-  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.97, LAP.d * 0.95), mat(0x0a0a0b, 0.1, 0.4));
-  bezel.rotation.x = Math.PI / 2;                                   // the lid's inner face (-Y when closed) bezel.position.set(0, -0.0001, LAP.d / 2); lid.add(bezel);
-  const sw = LAP.w * 0.92, sh = sw * 10 / 16;
-  // the screen: the GeoTrust logo and name on the site's dark navy
-  const sc = document.createElement('canvas'); sc.width = 1280; sc.height = 800;
+  lid.rotation.x = -LAP.open * Math.PI / 180;                       // closed = lying on the base toward the front
+  const LD = 0.242;
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(LAP.w, LAP.lid, LD, 4, 0.0025), body);
+  shell.position.set(0, LAP.lid / 2, LD / 2); lid.add(shell);
+  // outside (photo from behind: the far edge up, its left = +X): far edge at +Z, faces +Y when closed
+  const back = plane(LAP.w - 0.003, LD - 0.003, tx(GE65 + 'lid.jpg'), 0.45);
+  back.geometry.rotateX(-Math.PI / 2); back.geometry.rotateY(Math.PI); back.position.set(0, LAP.lid + 0.0002, LD / 2); lid.add(back);
+  // inside: black bezel, 15.6" 16:9 panel (344.2 x 193.6 mm) with thin sides and top, the camera above it
+  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w - 0.003, LD - 0.003), mat(0x08080a, 0.1, 0.35));
+  bezel.geometry.rotateX(Math.PI / 2); bezel.position.set(0, -0.0002, LD / 2); lid.add(bezel);
+  const sw = 0.3442, sh = 0.1936;
+  const sc = document.createElement('canvas'); sc.width = 1600; sc.height = 900;
   const sx = sc.getContext('2d');
+  const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const paint = img => {
-    const g = sx.createRadialGradient(640, 360, 40, 640, 400, 760);
+    const g = sx.createRadialGradient(800, 400, 50, 800, 450, 950);
     g.addColorStop(0, '#16233d'); g.addColorStop(1, '#070b14');
-    sx.fillStyle = g; sx.fillRect(0, 0, 1280, 800);
-    if (img) sx.drawImage(img, 640 - 150, 170, 300, 300);
+    sx.fillStyle = g; sx.fillRect(0, 0, 1600, 900);
+    if (img) sx.drawImage(img, 800 - 170, 170, 340, 340);
     sx.textAlign = 'center'; sx.fillStyle = '#ffffff';
-    sx.font = '700 104px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('GeoTrust', 640, 590);
-    sx.fillStyle = '#7fd1c7'; sx.font = '600 34px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('BY F459 LAB', 640, 645);
+    sx.font = '700 118px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('GeoTrust', 800, 650);
+    sx.fillStyle = '#7fd1c7'; sx.font = '600 38px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('BY F459 LAB', 800, 712);
     tex.needsUpdate = true;
   };
-  const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   paint(null);
   const logo = new Image(); logo.onload = () => paint(logo); logo.src = LOGO;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  screen.rotation.set(Math.PI / 2, 0, 0); screen.position.set(0, -0.0004, LAP.d / 2 + 0.002); lid.add(screen);
+  screen.rotation.set(Math.PI / 2, 0, 0); screen.position.set(0, -0.0004, LD - 0.0075 - sh / 2); lid.add(screen);
+  // the active area's thin black border, and the chin under the panel: dark grey with the msi wordmark (as on MSI's
+  // front photo), the panel sitting 7.5 mm below the lid's top edge
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(sw + 0.004, sh + 0.004), mat(0x000000, 0, 0.3));
+  edge.rotation.set(Math.PI / 2, 0, 0); edge.position.set(0, -0.0003, LD - 0.0075 - sh / 2); lid.add(edge);
+  const chinH = LD - 0.0075 - sh - 0.003;
+  const cc = document.createElement('canvas'); cc.width = 1600; cc.height = Math.round(1600 * chinH / (LAP.w - 0.006));
+  const cx2 = cc.getContext('2d');
+  const cg = cx2.createLinearGradient(0, 0, 0, cc.height); cg.addColorStop(0, '#232428'); cg.addColorStop(1, '#1a1b1e');
+  cx2.fillStyle = cg; cx2.fillRect(0, 0, cc.width, cc.height);
+  cx2.fillStyle = '#c9cbd0'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+  cx2.font = 'italic 800 ' + Math.round(cc.height * 0.34) + 'px "Arial Black","Segoe UI",system-ui,sans-serif';
+  cx2.fillText('msi', cc.width / 2, cc.height * 0.48);
+  const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8;
+  const chin = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w - 0.006, chinH), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.5, metalness: 0.3 }));
+  chin.rotation.set(Math.PI / 2, 0, 0); chin.position.set(0, -0.0003, 0.002 + chinH / 2); lid.add(chin);
+  // the panel's glass: a faint sheen of the room over screen and bezel
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w - 0.004, LD - chinH - 0.004),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04, transparent: true, opacity: 0.07, depthWrite: false }));
+  glass.rotation.set(Math.PI / 2, 0, 0); glass.position.set(0, -0.0007, chinH + 0.002 + (LD - chinH - 0.004) / 2); lid.add(glass);
+  const camDot = new THREE.Mesh(new THREE.CircleGeometry(0.0013, 16), mat(0x202226, 0.3, 0.2));
+  camDot.rotation.x = Math.PI / 2; camDot.position.set(0, -0.0004, LD - 0.0038); lid.add(camDot);
   shadowed(laptop);
 }
-// the port in rig space, and the way the cable leaves it
-const lapPort = new THREE.Vector3(laptop.position.x + LAP.w / 2 + 0.001, LAP.t * 0.5, laptop.position.z + 0.01);
+// the USB-A port in rig space; the cable leaves it toward +X
+const lapPort = new THREE.Vector3(laptop.position.x + LAP.port[0] + 0.001, LAP.port[1], laptop.position.z + LAP.port[2]);
 
 // ---- load the B210 and the Yagi, then lay out, cable and frame
 const loader = new GLTFLoader();
@@ -248,14 +287,16 @@ Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
     m.castShadow = true; rig.add(m); return curve;
   };
   // USB 3.0: laptop side port -> along the table -> into the B210's USB 3.0 socket (its rear edge, facing -X)
-  const usbStart = lapPort.clone().add(new THREE.Vector3(0.019, 0, 0));
+  const usbStart = lapPort.clone().add(new THREE.Vector3(0.026, 0, 0));
   const usbEnd = usbIn.clone();
   cable(usbStart, new THREE.Vector3(1, 0, 0), usbEnd, usbDir, 0.0024, 0x1d1e21, 0.45);
   const plug = (at, dir, len, w, h, color) => {                       // a moulded plug body along dir
     const g = new THREE.Mesh(new THREE.BoxGeometry(len, h, w), mat(color, 0.1, 0.5));
     g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize()); g.castShadow = true; rig.add(g);
   };
-  plug(lapPort.clone().add(new THREE.Vector3(0.009, 0, 0)), new THREE.Vector3(1, 0, 0), 0.02, 0.013, 0.007, 0x1d1e21);
+  // USB 3.0 Type-A plug in the laptop's port: the steel shell (12 x 4.5 mm) and the moulding outside
+  { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.0045, 0.012), mat(0xc9ccd1, 1.0, 0.3)); sh.position.copy(lapPort).add(new THREE.Vector3(-0.004, 0, 0)); rig.add(sh);
+    const mo = new THREE.Mesh(new RoundedBoxGeometry(0.019, 0.0085, 0.0155, 3, 0.0018), mat(0x18191b, 0.05, 0.55)); mo.position.copy(lapPort).add(new THREE.Vector3(0.0105, 0, 0)); mo.castShadow = true; rig.add(mo); }
   // SMA coax (RG-316 class): B210 TX/RX A -> out to the right -> along the table -> up into the Yagi's end-launch SMA
   const rfOut = rfC.clone().addScaledVector(rfDir, 0.023);                 // the back of the SMA plug's boot
   const yIn = ySma.clone().addScaledVector(yDir, 0.0235);

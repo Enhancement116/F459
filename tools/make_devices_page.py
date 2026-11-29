@@ -410,7 +410,8 @@ def write_link_page(src):
     b210 = re.search(r'src="\.\./(models/usrp-b210\.glb[^"]*)"', src).group(1)
     yagi = re.search(r'src="\.\./(models/yagi-printed\.glb[^"]*)"', src).group(1)
     logo = os.path.join(ROOT, 'logo.png')
-    page = ('<!DOCTYPE html>' + t).replace('__PREFIX__', pre).replace('__B210__', pre + b210).replace('__YAGI__', pre + yagi)         .replace('__LOGO__', f'{pre}logo.png?v={_ver(logo)}')
+    page = ('<!DOCTYPE html>' + t).replace('__PREFIX__', pre).replace('__B210__', pre + b210).replace('__YAGI__', pre + yagi)         .replace('__LOGO__', f'{pre}logo.png?v={_ver(logo)}') \
+        .replace('__GE65__', f'{pre}models/ar/ge65-')
     out = os.path.join(ROOT, 'devices', 'ar', 'link', 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(page)

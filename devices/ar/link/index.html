@@ -79,10 +79,10 @@ async function startCamera() {
   }
 }
 // the camera only on a phone / tablet; on a computer the set-up on its own (no webcam prompt)
-if (matchMedia('(pointer: coarse)').matches) startCamera();
-else {
-  // a computer has no AR: a QR code to this page, so a phone opens it straight away
-  msg.textContent = ''; video.style.display = 'none'; document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)';
+// the camera picture behind on every device (a laptop's webcam too, as on the B210 / Yagi pages)
+startCamera();
+if (!matchMedia('(pointer: coarse)').matches) {
+  // a computer cannot place it on the table: a QR code to this page, so a phone opens the table AR straight away
   const box = document.createElement('div'); box.className = 'deskqr';
   box.innerHTML = '<div class="q"></div><span><b>用手機掃描，開啟 AR</b>電腦沒有 AR；手機（Android Chrome／iPhone Safari）掃描後點「放到桌上」，整組設備會以實際尺寸放在你的桌面上。</span>';
   document.body.appendChild(box);

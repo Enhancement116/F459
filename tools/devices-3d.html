@@ -30,6 +30,9 @@
   .hud .tag span{color:#444}
   .ar-btn{position:absolute;right:10px;bottom:46px;z-index:3;padding:8px 14px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 13px/1.2 "Noto Sans TC",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
   .ar-btn::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z'/%3E%3C/svg%3E") center/contain no-repeat}
+  .ar-qr{position:absolute;right:10px;bottom:46px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);color:#1b2533;font:600 12px/1.35 "Noto Sans TC",sans-serif}
+  .ar-qr[hidden]{display:none}
+  .ar-qr .qr svg{display:block;width:84px;height:84px}
   .hud canvas.triad{position:absolute;left:8px;bottom:8px;width:84px;height:84px;pointer-events:auto;cursor:pointer;touch-action:none}
   .hud canvas.triad:active{cursor:grabbing}
   .hud .scale{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}
@@ -124,6 +127,7 @@
       data-name="USRP B210" data-orbit="45deg 45deg auto" data-sky-height="0.32m">
       <div class="hud"></div>
       <button slot="ar-button" class="ar-btn" type="button">AR 實際尺寸擺到桌上</button>
+      <div class="ar-qr" hidden><div class="qr"></div><span>手機掃描<br>直接看 AR</span></div>
     </model-viewer>
     <figcaption><b>USRP B210</b><span>100 × 154.7 mm 電路板，依實驗室這塊 B210（序號 31F8029）的正反面實拍照片 1:1 還原：板面就是照片本身，零件、接頭、孔位都在照片上量測定位 · 前緣 4 個 RF SMA（TX/RX、RX2 × A/B 兩通道）· 後緣 GPS ANT、10 MHz、USB 3.0、PPS、DC 電源</span></figcaption>
   </figure>
@@ -386,6 +390,25 @@
       });
       gal.scrollLeft = 0;
     });
+  }
+
+  // ---- B210 AR: phones get model-viewer's AR button; elsewhere a QR code that opens the AR page on a phone
+  {
+    const mv = document.querySelector('model-viewer[ar]');
+    const box = mv && mv.querySelector('.ar-qr');
+    if (box) {
+      const AR_URL = 'https://enhancement-social.org/F459/devices/ar/';
+      const draw = () => {
+        if (mv.canActivateAR || !window.qrcode) return;
+        const q = qrcode(0, 'M'); q.addData(AR_URL); q.make();
+        box.querySelector('.qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+        box.hidden = false;
+      };
+      const lib = document.createElement('script');
+      lib.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+      lib.onload = () => (mv.loaded ? draw() : mv.addEventListener('load', draw, { once: true }));
+      document.head.appendChild(lib);
+    }
   }
 </script>
 </body>

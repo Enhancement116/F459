@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USRP B210 · AR | GeoTrust - F459</title><meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.ico?v=logo2" sizes="any">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b1220;color:#e8eef7;font:15px/1.5 "Noto Sans TC",system-ui,sans-serif}
+  .wrap{display:flex;flex-direction:column;height:100%}
+  header{padding:14px 18px 6px} h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#9fb0c8;font-size:13px}
+  model-viewer{flex:1;width:100%;background:radial-gradient(#26334a,#0b1220 70%)}
+  .go{box-sizing:border-box;display:block;margin:12px 18px;padding:14px;border:0;border-radius:12px;background:#1a73e8;color:#fff;font:700 17px/1.2 inherit;width:calc(100% - 36px)}
+  .go[hidden]{display:none}
+  footer{padding:0 18px 16px;color:#9fb0c8;font-size:12px} footer a{color:#7fd1c7}
+</style></head><body><div class="wrap">
+<header><h1>USRP B210 · AR</h1><p>100 × 154.7 mm，依實驗室這塊板子的照片 1:1 還原；放進 AR 是實際大小。</p></header>
+<model-viewer id="mv" src="../../models/usrp-b210.glb?v=5dc2680e" alt="USRP B210 電路板 3D 模型" camera-controls auto-rotate
+  camera-orbit="45deg 55deg auto" ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor">
+  <button slot="ar-button" class="go" type="button">開啟 AR，擺到桌上（實際尺寸）</button>
+</model-viewer>
+<p id="noar" class="go" style="background:#33415c;text-align:center" hidden>這個瀏覽器不支援 AR，可以直接旋轉上方的 3D 模型。</p>
+<footer>Android 會自動開啟 Google 的 AR 檢視；iPhone／iPad 請點上方按鈕。<a href="../">回設備總覽</a></footer>
+</div>
+<script>
+  // Android: straight into Scene Viewer at true size (once per visit, so Back from AR lands here, not in a loop)
+  const fileUrl = 'https://enhancement-social.org/F459/models/usrp-b210.glb?v=5dc2680e';
+  if (/Android/i.test(navigator.userAgent) && !sessionStorage.getItem('b210-ar')) {
+    sessionStorage.setItem('b210-ar', '1');
+    const back = location.href.split('#')[0] + '#noauto';
+    location.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(fileUrl)
+      + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent('USRP B210')
+      + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
+      + 'S.browser_fallback_url=' + encodeURIComponent(back) + ';end;';
+  }
+  const mv = document.getElementById('mv');
+  mv.addEventListener('load', () => { if (!mv.canActivateAR) document.getElementById('noar').hidden = false; });
+</script>
+</body></html>

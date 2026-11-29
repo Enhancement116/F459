@@ -22,6 +22,8 @@
     font:600 13.5px/1 inherit;text-decoration:none;cursor:pointer}
   .bot button.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent}
   .bot [hidden]{display:none}
+  .deskqr{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 80px);display:flex;align-items:center;gap:12px;max-width:380px;padding:10px 14px 10px 10px;border-radius:14px;background:#fff;color:#1b2533;font-size:12.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .deskqr .q svg{display:block;width:118px;height:118px} .deskqr b{display:block;font-size:15px;margin-bottom:3px}
   .xrhint{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 16px);text-align:center;font-size:14px;padding:8px;border-radius:12px;background:rgba(0,0,0,.5)}
   .xrhint[hidden]{display:none}
   #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
@@ -78,7 +80,18 @@ async function startCamera() {
 }
 // the camera only on a phone / tablet; on a computer the set-up on its own (no webcam prompt)
 if (matchMedia('(pointer: coarse)').matches) startCamera();
-else { msg.textContent = '用手機掃描設備總覽上的 QR code，可以疊在相機畫面上看。'; video.style.display = 'none'; document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)'; }
+else {
+  // a computer has no AR: a QR code to this page, so a phone opens it straight away
+  msg.textContent = ''; video.style.display = 'none'; document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)';
+  const box = document.createElement('div'); box.className = 'deskqr';
+  box.innerHTML = '<div class="q"></div><span><b>用手機掃描，開啟 AR</b>電腦沒有 AR；手機（Android Chrome／iPhone Safari）掃描後點「放到桌上」，整組設備會以實際尺寸放在你的桌面上。</span>';
+  document.body.appendChild(box);
+  const lib = document.createElement('script');
+  lib.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+  lib.onload = () => { const q = qrcode(0, 'M'); q.addData('https://enhancement-social.org/F459/devices/ar/link/'); q.make();
+    box.querySelector('.q').innerHTML = q.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); };
+  document.head.appendChild(lib);
+}
 
 // ---- renderer, light, soft shadows on the table
 const canvas = document.getElementById('gl');

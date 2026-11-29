@@ -23,6 +23,8 @@
   .hud .tag{position:absolute;top:10px;right:14px;text-align:right}
   .hud .tag b{display:block;font-size:15px;letter-spacing:.01em}
   .hud .tag span{color:#444}
+  .ar-btn{position:absolute;right:10px;bottom:46px;z-index:3;padding:8px 14px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 13px/1.2 "Noto Sans TC",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+  .ar-btn::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z'/%3E%3C/svg%3E") center/contain no-repeat}
   .hud canvas.triad{position:absolute;left:8px;bottom:8px;width:84px;height:84px;pointer-events:auto;cursor:pointer;touch-action:none}
   .hud canvas.triad:active{cursor:grabbing}
   .hud .scale{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}
@@ -107,8 +109,10 @@
 </head><body class="eng"><a class="skip" href="#main">跳至內容 / Skip to content</a><header><a class="brand" href="../"><img class="brand-logo" src="../logo-96.png" alt="" width="36" height="36">GeoTrust<span>BY F459 LAB</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" data-zh="選單 ☰" data-en="Menu ☰">選單 ☰</button><nav id="site-nav" aria-label="Main navigation"><a href="../" data-zh="首頁" data-en="Home">首頁</a><a href="../project/" data-zh="專案總覽" data-en="Project">專案總覽</a><a href="../project/system/" data-zh="核心設計" data-en="Design">核心設計</a><a href="../project/features/" data-zh="系統功能" data-en="Features">系統功能</a><a href="../project/tech/" data-zh="技術細節" data-en="Tech details">技術細節</a><a href="../gnss/" data-zh="GNSS 訊號原理" data-en="GNSS Signals">GNSS 訊號原理</a><a href="../team/" data-zh="研究團隊" data-en="Team">研究團隊</a><a href="../test/" data-zh="測試" data-en="Test">測試</a><a href="../devices/" aria-current="page" data-zh="設備總覽" data-en="Equipment">設備總覽</a></nav><button class="lang" id="language">EN ↗</button></header><main id="main" class="dv"><div class="dv-head"><div><h1>設備總覽</h1><p>F459 實驗室研究使用的軟硬體設備與測試載具。拖曳旋轉、滾輪往游標處縮放、右鍵拖曳平移；左下角的 XYZ 座標軸可點選切換視角，再點一次看反面。</p></div></div><div class="dv-grid">
   <figure>
     <model-viewer src="../models/usrp-b210.glb?v=5dc2680e" alt="USRP B210 電路板 3D 模型" camera-controls interaction-prompt="none"
+      ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
       data-name="USRP B210" data-orbit="45deg 45deg auto" data-sky-height="0.32m">
       <div class="hud"></div>
+      <button slot="ar-button" class="ar-btn" type="button">AR 實際尺寸擺到桌上</button>
     </model-viewer>
     <figcaption><b>USRP B210</b><span>100 × 154.7 mm 電路板，依實驗室這塊 B210（序號 31F8029）的正反面實拍照片 1:1 還原：板面就是照片本身，零件、接頭、孔位都在照片上量測定位 · 前緣 4 個 RF SMA（TX/RX、RX2 × A/B 兩通道）· 後緣 GPS ANT、10 MHz、USB 3.0、PPS、DC 電源</span></figcaption>
   </figure>

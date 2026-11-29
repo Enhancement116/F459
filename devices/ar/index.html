@@ -37,7 +37,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = '../../models/usrp-b210.glb?v=5dc2680e';
 const FILES = {"top": {"glb": "https://enhancement-social.org/F459/models/ar/b210-top.glb?v=73ee4081", "usdz": "../../models/ar/b210-top.usdz?v=cdf6c2b7"}, "showcase": {"glb": "https://enhancement-social.org/F459/models/ar/b210-showcase.glb?v=929eb54a", "usdz": "../../models/ar/b210-showcase.usdz?v=a1a3dec9"}};
-const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, RF connectors pointing down
+const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, rear connectors (USB, DC, GPS, 10 MHz, PPS) pointing down
 const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
 const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
 
@@ -73,7 +73,7 @@ const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10);
 
 const user = new THREE.Group();      // the viewer's own turning: a free trackball, any direction, all the way round
 const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
-const tilt = new THREE.Group();      // the board facing the viewer, its RF connector edge pointing down
+const tilt = new THREE.Group();      // the board facing the viewer, its rear connector edge pointing down
 user.add(spin); spin.add(tilt); scene.add(user);
 let radius = 0.09;
 
@@ -84,16 +84,17 @@ new GLTFLoader().load(MODEL, g => {
   m.position.sub(c);                                  // turn about its own middle
   radius = box.getSize(new THREE.Vector3()).length() / 2;
   tilt.add(m);
-  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the RF connector edge straight down
+  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the rear connector edge (USB 3.0, DC jack,
+  // GPS / 10 MHz / PPS) straight down
   m.updateMatrixWorld(true);
   const rf = new THREE.Box3();
-  m.traverse(o => { if (o.isMesh && /^RF /.test(o.name)) rf.expandByObject(o); });
+  m.traverse(o => { if (o.isMesh && /^(USB|DC jack|10MHz|PPS)/.test(o.name)) rf.expandByObject(o); });
   const up = new THREE.Vector3(0, 1, 0);
-  const r = rf.isEmpty() ? new THREE.Vector3(0, 0, 1) : rf.getCenter(new THREE.Vector3());
-  r.addScaledVector(up, -r.dot(up)).normalize();                       // RF direction in the board's plane
+  const r = rf.isEmpty() ? new THREE.Vector3(0, 0, -1) : rf.getCenter(new THREE.Vector3());
+  r.addScaledVector(up, -r.dot(up)).normalize();                       // rear-edge direction in the board's plane
   const sideM = new THREE.Vector3().crossVectors(up, r);
   const n = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN));     // board face, toward the viewer
-  const down = new THREE.Vector3(0, -Math.cos(LEAN), Math.sin(LEAN)); // RF edge: down (and a little forward)
+  const down = new THREE.Vector3(0, -Math.cos(LEAN), Math.sin(LEAN)); // rear edge: down (and a little forward)
   const sideW = new THREE.Vector3().crossVectors(n, down);
   const W = new THREE.Matrix4().makeBasis(down, n, sideW), B = new THREE.Matrix4().makeBasis(r, up, sideM);
   tilt.quaternion.setFromRotationMatrix(W.multiply(B.transpose()));

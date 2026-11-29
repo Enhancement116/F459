@@ -127,14 +127,17 @@
       data-name="USRP B210" data-orbit="45deg 45deg auto" data-sky-height="0.32m">
       <div class="hud"></div>
       <button slot="ar-button" class="ar-btn" type="button">AR 實際尺寸擺到桌上</button>
-      <div class="ar-qr" hidden><div class="qr"></div><span>手機掃描<br>直接看 AR</span></div>
+      <div class="ar-qr" hidden data-url="https://enhancement-social.org/F459/devices/ar/"><div class="qr"></div><span>手機掃描<br>直接看 AR</span></div>
     </model-viewer>
     <figcaption><b>USRP B210</b><span>100 × 154.7 mm 電路板，依實驗室這塊 B210（序號 31F8029）的正反面實拍照片 1:1 還原：板面就是照片本身，零件、接頭、孔位都在照片上量測定位 · 前緣 4 個 RF SMA（TX/RX、RX2 × A/B 兩通道）· 後緣 GPS ANT、10 MHz、USB 3.0、PPS、DC 電源</span></figcaption>
   </figure>
   <figure>
     <model-viewer src="../models/yagi-printed.glb?v=84698f10" alt="實驗室印刷式 Yagi-Uda 天線 3D 模型" camera-controls interaction-prompt="none"
+      ar ar-modes="scene-viewer quick-look webxr" ar-scale="fixed" ar-placement="floor" xr-environment ios-src="../models/ar/yagi-top.usdz?v=41466a2e"
       data-name="印刷式 Yagi-Uda" data-orbit="-125deg 60deg auto" data-sky-height="0.6m">
       <div class="hud"></div>
+      <button slot="ar-button" class="ar-btn" type="button">AR 實際尺寸擺到桌上</button>
+      <div class="ar-qr" hidden data-url="https://enhancement-social.org/F459/devices/ar/yagi/"><div class="qr"></div><span>手機掃描<br>看 AR＋輻射場型</span></div>
     </model-viewer>
     <figcaption><b>印刷式 Yagi-Uda</b><span>依實驗室這片天線的正反面實拍照片 1:1 還原：兩面板面就是照片本身 · FR4 板長 320 mm、饋入端寬 184 mm、離饋入端 137.5 mm 起收窄到尖端 72 mm · 銅箔新月形接地面＋饋線＋8 對正反面交錯的振子 · 端射 SMA 接頭</span></figcaption>
   </figure>
@@ -392,21 +395,22 @@
     });
   }
 
-  // ---- B210 AR: phones get model-viewer's AR button; elsewhere a QR code that opens the AR page on a phone
+  // ---- AR (B210, Yagi): phones get model-viewer's AR button; elsewhere a QR code that opens the camera AR page on a phone
   {
-    const mv = document.querySelector('model-viewer[ar]');
-    const box = mv && mv.querySelector('.ar-qr');
-    if (box) {
-      const AR_URL = 'https://enhancement-social.org/F459/devices/ar/';
-      const draw = () => {
+    const boxes = [...document.querySelectorAll('model-viewer[ar] .ar-qr')];
+    if (boxes.length) {
+      const draw = (mv, box) => {
         if (mv.canActivateAR || !window.qrcode) return;
-        const q = qrcode(0, 'M'); q.addData(AR_URL); q.make();
+        const q = qrcode(0, 'M'); q.addData(box.dataset.url); q.make();
         box.querySelector('.qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
         box.hidden = false;
       };
       const lib = document.createElement('script');
       lib.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
-      lib.onload = () => (mv.loaded ? draw() : mv.addEventListener('load', draw, { once: true }));
+      lib.onload = () => boxes.forEach(box => {
+        const mv = box.closest('model-viewer');
+        mv.loaded ? draw(mv, box) : mv.addEventListener('load', () => draw(mv, box), { once: true });
+      });
       document.head.appendChild(lib);
     }
   }

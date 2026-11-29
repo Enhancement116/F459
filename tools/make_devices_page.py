@@ -85,24 +85,42 @@ def _ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
 
+AR_PAGES = [
+    dict(key='b210', out=('devices', 'ar'), title='USRP B210', model=r'models/usrp-b210\.glb[^"]*',
+         sub='F459 Lab · 依實驗室這塊板子的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
+         down={'re': '^(USB|DC jack|10MHz|PPS)'}, pattern=False),
+    dict(key='yagi', out=('devices', 'ar', 'yagi'), title='印刷式 Yagi-Uda', model=r'models/yagi-printed\.glb[^"]*',
+         sub='F459 Lab · 依實驗室這片天線的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
+         down={'vec': [0, 0, 1]}, pattern=True),
+]
+
+
 def write_ar_page(src, mv):
-    """devices/ar/: what the B210 card's QR code opens on a phone. It goes straight to the live camera with the
-    board floating in the middle of the screen, facing the viewer, leaning back slightly and turning slowly; it stays
-    in the middle however the phone moves (screen-locked), and a drag turns it by hand. It is drawn with a phone
-    camera's field of view at a distance where a real B210 would look the same size. A button opens the native AR
-    (Scene Viewer / Quick Look) that puts it on the table at true size."""
-    glb = re.search(r'src="\.\./(models/usrp-b210\.glb[^"]*)"', src).group(1)
-    files = {}
-    for pose in ('top', 'showcase'):
-        g = os.path.join(ROOT, 'models', 'ar', f'b210-{pose}.glb')
-        u = os.path.join(ROOT, 'models', 'ar', f'b210-{pose}.usdz')
-        files[pose] = {'glb': f'{SITE}/models/ar/b210-{pose}.glb?v={_ver(g)}', 'usdz': f'../../models/ar/b210-{pose}.usdz?v={_ver(u)}'}
+    """devices/ar/ (USRP B210) and devices/ar/yagi/ (printed Yagi-Uda): what the cards' QR codes open on a phone. They
+    go straight to the live camera with the board floating in the middle of the screen, facing the viewer, leaning
+    back slightly and turning slowly; it stays in the middle however the phone moves (screen-locked), a drag turns it
+    any way all the way round, two fingers zoom, 重設視角 / a double tap restore the view. Drawn with a phone camera's
+    field of view at a distance where the real thing would look the same size. The Yagi carries its 3D radiation
+    pattern (realized gain) from the feed. A button opens the native AR that puts it on the table at true size."""
+    for cfg in AR_PAGES:
+        _ar_page(src, cfg)
+
+
+def _ar_page(src, cfg):
+    depth = len(cfg['out'])
+    prefix = '../' * depth
+    glb = re.search(r'src="\.\./(' + cfg['model'] + ')"', src).group(1)
+    stem = cfg['key']
+    g = os.path.join(ROOT, 'models', 'ar', f'{stem}-top.glb')
+    u = os.path.join(ROOT, 'models', 'ar', f'{stem}-top.usdz')
+    files = {'top': {'glb': f'{SITE}/models/ar/{stem}-top.glb?v={_ver(g)}', 'usdz': f'{prefix}models/ar/{stem}-top.usdz?v={_ver(u)}'}}
+    out = os.path.join(ROOT, *cfg['out'], 'index.html')
     page = """<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000"><meta name="robots" content="noindex">
-<title>USRP B210 · AR | GeoTrust - F459</title>
-<link rel="icon" href="../../favicon.ico?v=logo2" sizes="any">
+<title>__TITLE__ · AR | GeoTrust - F459</title>
+<link rel="icon" href="__PREFIX__favicon.ico?v=logo2" sizes="any">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -120,15 +138,23 @@ def write_ar_page(src, mv):
   .bot img{display:none}
   #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 140px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
   #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
+  .legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);padding:8px 8px 6px;border-radius:10px;background:rgba(0,0,0,.5);
+    font-size:10.5px;line-height:1.15;pointer-events:none}
+  .legend[hidden]{display:none}
+  .legend b{display:block;font-size:11px;margin-bottom:4px} .legend .s{display:flex;gap:5px}
+  .legend .bar{width:10px;border-radius:3px;background:linear-gradient(hsl(0 100% 50%),hsl(60 100% 50%),hsl(120 100% 50%),hsl(180 100% 50%),hsl(240 100% 50%))}
+  .legend .t{display:flex;flex-direction:column;justify-content:space-between;height:160px}
+  .legend small{display:block;margin-top:5px;opacity:.8;max-width:92px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
-<div class="top"><b>USRP B210</b><span>F459 Lab · 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放 · 點兩下復原</span></div>
+<div class="top"><b>__TITLE__</b><span>__SUB__</span></div>
+__LEGEND__
 <div id="msg">正在開啟相機…</div>
-<div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="pause" class="alt" type="button">暫停旋轉</button><a class="alt" href="../">設備總覽</a></div>
+<div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="reset" class="alt" type="button">重設視角</button><button id="pause" class="alt" type="button">暫停旋轉</button>__EXTRA__<a class="alt" href="__BACK__">設備總覽</a></div>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -136,7 +162,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = '__MODEL__';
 const FILES = __FILES__;
-const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, rear connectors (USB, DC, GPS, 10 MHz, PPS) pointing down
+const CFG = __CFG__;
+const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, the CFG.down edge pointing down
 const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
 const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
 
@@ -174,7 +201,39 @@ const user = new THREE.Group();      // the viewer's own turning: a free trackba
 const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
 const tilt = new THREE.Group();      // the board facing the viewer, its rear connector edge pointing down
 user.add(spin); spin.add(tilt); scene.add(user);
-let radius = 0.09;
+let radius = 0.09, pattern = null;
+
+// ---- the 3D radiation pattern (realized gain, dBi) of the printed Yagi, in the model's frame: the feed at the origin,
+// the beam end-fire toward the tip (-Z), the board's normal +Y. Rebuilt from the HFSS 2024 R2 plot: the main lobe
+// peaking at 10.02 dBi, two minor lobes on either side of the board leaning back, a deep null straight behind.
+const GMAX = 10.02, GLO = -20, R0 = 0.34;            // dB at the centre .. peak, peak radius (m)
+function gainDb(x, y, z) {
+  const a = -z;
+  const main = a > 0 ? Math.pow(a, 5) : 0;           // about 60 deg half-power beam
+  const l1 = Math.max(0, 0.944 * y + 0.330 * z), l2 = Math.max(0, -0.944 * y + 0.330 * z);
+  const p = Math.pow(10, GMAX / 10) * main + 0.79 * (Math.pow(l1, 6) + Math.pow(l2, 6)) + 2e-4;
+  return 10 * Math.log10(p);
+}
+function makePattern() {
+  const geo = new THREE.SphereGeometry(1, 180, 90);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const g = gainDb(x, y, z);
+    const r = R0 * Math.max(0.015, Math.min(1, (g - GLO) / (GMAX - GLO)));
+    pos.setXYZ(i, x * r, y * r, z * r);
+    const t = Math.max(0, Math.min(1, (g + 10) / 22.5));   // the HFSS colour scale, -10 .. 12.5 dBi
+    c.setHSL((1 - t) * 2 / 3, 1, 0.5, THREE.SRGBColorSpace);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.68,
+    side: THREE.DoubleSide, depthWrite: false, toneMapped: false });   // colours as on the dBi scale
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 2;
+  return mesh;
+}
 
 new GLTFLoader().load(MODEL, g => {
   const m = g.scene;
@@ -183,13 +242,16 @@ new GLTFLoader().load(MODEL, g => {
   m.position.sub(c);                                  // turn about its own middle
   radius = box.getSize(new THREE.Vector3()).length() / 2;
   tilt.add(m);
-  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the rear connector edge (USB 3.0, DC jack,
-  // GPS / 10 MHz / PPS) straight down
+  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the CFG.down edge straight down
+  // (B210: the rear edge, USB 3.0 / DC jack / GPS / 10 MHz / PPS; Yagi: the feed edge, so the tip is up)
   m.updateMatrixWorld(true);
-  const rf = new THREE.Box3();
-  m.traverse(o => { if (o.isMesh && /^(USB|DC jack|10MHz|PPS)/.test(o.name)) rf.expandByObject(o); });
   const up = new THREE.Vector3(0, 1, 0);
-  const r = rf.isEmpty() ? new THREE.Vector3(0, 0, -1) : rf.getCenter(new THREE.Vector3());
+  let r;
+  if (CFG.down.re) {
+    const rx = new RegExp(CFG.down.re), rf = new THREE.Box3();
+    m.traverse(o => { if (o.isMesh && rx.test(o.name)) rf.expandByObject(o); });
+    r = rf.isEmpty() ? new THREE.Vector3(0, 0, -1) : rf.getCenter(new THREE.Vector3());
+  } else r = new THREE.Vector3(...CFG.down.vec);
   r.addScaledVector(up, -r.dot(up)).normalize();                       // rear-edge direction in the board's plane
   const sideM = new THREE.Vector3().crossVectors(up, r);
   const n = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN));     // board face, toward the viewer
@@ -197,6 +259,16 @@ new GLTFLoader().load(MODEL, g => {
   const sideW = new THREE.Vector3().crossVectors(n, down);
   const W = new THREE.Matrix4().makeBasis(down, n, sideW), B = new THREE.Matrix4().makeBasis(r, up, sideM);
   tilt.quaternion.setFromRotationMatrix(W.multiply(B.transpose()));
+  if (CFG.pattern) {
+    pattern = makePattern();
+    m.add(pattern);                                    // at the model's origin: the feed point
+    m.updateMatrixWorld(true);
+    // frame mostly on the antenna; the pattern may run a little past the screen edge when it turns broadside
+    const all = new THREE.Box3().setFromObject(m), q = new THREE.Vector3();
+    let rp = 0;
+    for (let k = 0; k < 8; k++) rp = Math.max(rp, q.set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).length());
+    radius = Math.max(radius, rp * 0.8);
+  }
   fit();
 }, undefined, () => { msg.textContent = '模型載入失敗，請重新整理。'; });
 
@@ -223,7 +295,7 @@ function applyZoom() {
 addEventListener('resize', fit);
 
 // one finger (or mouse) drags to turn it any way, all the way round; two fingers pinch to zoom; wheel zooms; double tap resets
-let dragging = false, lx = 0, ly = 0, paused = false;
+let dragging = false, lx = 0, ly = 0, paused = false, angle = 0;
 const _ax = new THREE.Vector3(), _q = new THREE.Quaternion();
 function turn(dx, dy) {                                 // trackball: about the screen axis at right angles to the drag
   const a = Math.hypot(dx, dy);
@@ -241,7 +313,7 @@ canvas.addEventListener('pointerdown', e => {
   else if (pts.size === 1) {
     dragging = true; lx = e.clientX; ly = e.clientY;
     const now = performance.now();
-    if (now - lastTap < 300) { zoom = 1; user.quaternion.identity(); applyZoom(); }
+    if (now - lastTap < 300) resetView();
     lastTap = now;
   }
 });
@@ -263,8 +335,17 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= Math.exp(-e.deltaY * 0.0015); applyZoom(); }, { passive: false });
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());   // iOS: no page zoom
 document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '繼續旋轉' : '暫停旋轉'; };
+function resetView() { zoom = 1; user.quaternion.identity(); angle = 0; applyZoom(); }
+document.getElementById('reset').onclick = resetView;
+const pb = document.getElementById('pat');
+if (pb) pb.onclick = () => {
+  if (!pattern) return;
+  pattern.visible = !pattern.visible;
+  pb.textContent = pattern.visible ? '隱藏場型' : '顯示場型';
+  document.querySelector('.legend').hidden = !pattern.visible;
+};
 
-let last = performance.now(), angle = 0;
+let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
@@ -282,17 +363,26 @@ if (ios) {
   place.appendChild(Object.assign(document.createElement('img'), { alt: '' }));
 } else if (/Android/i.test(ua)) {
   place.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(FILES.top.glb)
-    + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent('USRP B210')
+    + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent(CFG.title)
     + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
     + 'S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;';
 } else place.style.display = 'none';
 </script>
 </body></html>
 """
-    page = page.replace('__MODEL__', f'../../{glb}').replace('__FILES__', json.dumps(files))
-    os.makedirs(os.path.dirname(AR_OUT), exist_ok=True)
-    open(AR_OUT, 'w', encoding='utf-8').write(page)
-    print(os.path.relpath(AR_OUT, ROOT))
+    js_cfg = {'title': cfg['title'], 'down': cfg['down'], 'pattern': cfg['pattern']}
+    page = (page.replace('__MODEL__', f'{prefix}{glb}').replace('__FILES__', json.dumps(files))
+            .replace('__CFG__', json.dumps(js_cfg, ensure_ascii=False))
+            .replace('__TITLE__', cfg['title']).replace('__SUB__', cfg['sub']).replace('__PREFIX__', prefix)
+            .replace('__BACK__', '../' * (depth - 1))
+            .replace('__LEGEND__', LEGEND if cfg['pattern'] else '')
+            .replace('__EXTRA__', '<button id="pat" class="alt" type="button">隱藏場型</button>' if cfg['pattern'] else ''))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w', encoding='utf-8').write(page)
+    print(os.path.relpath(out, ROOT))
+
+
+LEGEND = '<div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>'
 
 
 if __name__ == '__main__':

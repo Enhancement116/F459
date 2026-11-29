@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000"><meta name="robots" content="noindex">
+<title>印刷式 Yagi-Uda · AR | GeoTrust - F459</title>
+<link rel="icon" href="../../../favicon.ico?v=logo2" sizes="any">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  video,canvas{position:fixed;inset:0;width:100%;height:100%}
+  video{object-fit:cover;background:#000}
+  canvas{touch-action:none}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 18px;
+    background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+  .top b{font-size:17px} .top span{display:block;font-size:12px;opacity:.8}
+  .bot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    padding:18px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .bot a,.bot button{padding:11px 16px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#111;
+    font:600 14px/1 inherit;text-decoration:none;cursor:pointer}
+  .bot a.alt,.bot button.alt{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .bot img{display:none}
+  #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 140px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
+  #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
+  .legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);padding:8px 8px 6px;border-radius:10px;background:rgba(0,0,0,.5);
+    font-size:10.5px;line-height:1.15;pointer-events:none}
+  .legend[hidden]{display:none}
+  .legend b{display:block;font-size:11px;margin-bottom:4px} .legend .s{display:flex;gap:5px}
+  .legend .bar{width:10px;border-radius:3px;background:linear-gradient(hsl(0 100% 50%),hsl(60 100% 50%),hsl(120 100% 50%),hsl(180 100% 50%),hsl(240 100% 50%))}
+  .legend .t{display:flex;flex-direction:column;justify-content:space-between;height:160px}
+  .legend small{display:block;margin-top:5px;opacity:.8;max-width:92px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<div class="top"><b>印刷式 Yagi-Uda</b><span>F459 Lab · 依實驗室這片天線的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放</span></div>
+<div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>
+<div id="msg">正在開啟相機…</div>
+<div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="reset" class="alt" type="button">重設視角</button><button id="pause" class="alt" type="button">暫停旋轉</button><button id="pat" class="alt" type="button">隱藏場型</button><a class="alt" href="../../">設備總覽</a></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const MODEL = '../../../models/yagi-printed.glb?v=84698f10';
+const FILES = {"top": {"glb": "https://enhancement-social.org/F459/models/ar/yagi-top.glb?v=c31124a3", "usdz": "../../../models/ar/yagi-top.usdz?v=41466a2e"}};
+const CFG = {"title": "印刷式 Yagi-Uda", "down": {"vec": [0, 0, 1]}, "pattern": true};
+const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, the CFG.down edge pointing down
+const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
+const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
+
+// ---- the camera feed behind
+const msg = document.getElementById('msg');
+const video = document.getElementById('cam');
+async function startCamera() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = s; await video.play(); msg.textContent = '';
+  } catch (e) {
+    msg.innerHTML = '需要相機權限才能把板子疊在畫面上。<br><button type="button">開啟相機</button>';
+    msg.querySelector('button').onclick = startCamera;
+    video.style.display = 'none';
+    document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)';
+  }
+}
+startCamera();
+
+// ---- the board, drawn over it, locked to the middle of the screen
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(0.4, 0.8, 1); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
+const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10);
+
+const user = new THREE.Group();      // the viewer's own turning: a free trackball, any direction, all the way round
+const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
+const tilt = new THREE.Group();      // the board facing the viewer, its rear connector edge pointing down
+user.add(spin); spin.add(tilt); scene.add(user);
+let radius = 0.09, pattern = null;
+
+// ---- the 3D radiation pattern (realized gain, dBi) of the printed Yagi, in the model's frame: the feed at the origin,
+// the beam end-fire toward the tip (-Z), the board's normal +Y. Rebuilt from the HFSS 2024 R2 plot: the main lobe
+// peaking at 10.02 dBi, two minor lobes on either side of the board leaning back, a deep null straight behind.
+const GMAX = 10.02, GLO = -20, R0 = 0.34;            // dB at the centre .. peak, peak radius (m)
+function gainDb(x, y, z) {
+  const a = -z;
+  const main = a > 0 ? Math.pow(a, 5) : 0;           // about 60 deg half-power beam
+  const l1 = Math.max(0, 0.944 * y + 0.330 * z), l2 = Math.max(0, -0.944 * y + 0.330 * z);
+  const p = Math.pow(10, GMAX / 10) * main + 0.79 * (Math.pow(l1, 6) + Math.pow(l2, 6)) + 2e-4;
+  return 10 * Math.log10(p);
+}
+function makePattern() {
+  const geo = new THREE.SphereGeometry(1, 180, 90);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const g = gainDb(x, y, z);
+    const r = R0 * Math.max(0.015, Math.min(1, (g - GLO) / (GMAX - GLO)));
+    pos.setXYZ(i, x * r, y * r, z * r);
+    const t = Math.max(0, Math.min(1, (g + 10) / 22.5));   // the HFSS colour scale, -10 .. 12.5 dBi
+    c.setHSL((1 - t) * 2 / 3, 1, 0.5, THREE.SRGBColorSpace);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.68,
+    side: THREE.DoubleSide, depthWrite: false, toneMapped: false });   // colours as on the dBi scale
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 2;
+  return mesh;
+}
+
+new GLTFLoader().load(MODEL, g => {
+  const m = g.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  const c = box.getCenter(new THREE.Vector3());
+  m.position.sub(c);                                  // turn about its own middle
+  radius = box.getSize(new THREE.Vector3()).length() / 2;
+  tilt.add(m);
+  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the CFG.down edge straight down
+  // (B210: the rear edge, USB 3.0 / DC jack / GPS / 10 MHz / PPS; Yagi: the feed edge, so the tip is up)
+  m.updateMatrixWorld(true);
+  const up = new THREE.Vector3(0, 1, 0);
+  let r;
+  if (CFG.down.re) {
+    const rx = new RegExp(CFG.down.re), rf = new THREE.Box3();
+    m.traverse(o => { if (o.isMesh && rx.test(o.name)) rf.expandByObject(o); });
+    r = rf.isEmpty() ? new THREE.Vector3(0, 0, -1) : rf.getCenter(new THREE.Vector3());
+  } else r = new THREE.Vector3(...CFG.down.vec);
+  r.addScaledVector(up, -r.dot(up)).normalize();                       // rear-edge direction in the board's plane
+  const sideM = new THREE.Vector3().crossVectors(up, r);
+  const n = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN));     // board face, toward the viewer
+  const down = new THREE.Vector3(0, -Math.cos(LEAN), Math.sin(LEAN)); // rear edge: down (and a little forward)
+  const sideW = new THREE.Vector3().crossVectors(n, down);
+  const W = new THREE.Matrix4().makeBasis(down, n, sideW), B = new THREE.Matrix4().makeBasis(r, up, sideM);
+  tilt.quaternion.setFromRotationMatrix(W.multiply(B.transpose()));
+  if (CFG.pattern) {
+    pattern = makePattern();
+    m.add(pattern);                                    // at the model's origin: the feed point
+    m.updateMatrixWorld(true);
+    // frame mostly on the antenna; the pattern may run a little past the screen edge when it turns broadside
+    const all = new THREE.Box3().setFromObject(m), q = new THREE.Vector3();
+    let rp = 0;
+    for (let k = 0; k < 8; k++) rp = Math.max(rp, q.set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).length());
+    radius = Math.max(radius, rp * 0.8);
+  }
+  fit();
+}, undefined, () => { msg.textContent = '模型載入失敗，請重新整理。'; });
+
+// distance: as far as a real board would be to fill about 70 % of the narrower side (at least 25 cm)
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const v = VFOV * Math.PI / 180, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+  const narrow = Math.min(v, hf);
+  baseD = Math.max(0.25, radius / (0.7 * Math.tan(narrow / 2)));
+  applyZoom();
+}
+// zoom: the camera moves nearer / farther along the line to the board, so it stays in the middle at any size
+let baseD = 0.4, zoom = 1;
+const ZMIN = 0.35, ZMAX = 6;
+function applyZoom() {
+  zoom = Math.max(ZMIN, Math.min(ZMAX, zoom));
+  const d = baseD / zoom;
+  camera.position.set(0, 0, d); camera.lookAt(0, 0, 0);
+  camera.near = Math.max(0.002, d / 30); camera.far = d * 30;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', fit);
+
+// one finger (or mouse) drags to turn it any way, all the way round; two fingers pinch to zoom; wheel zooms; double tap resets
+let dragging = false, lx = 0, ly = 0, paused = false, angle = 0;
+const _ax = new THREE.Vector3(), _q = new THREE.Quaternion();
+function turn(dx, dy) {                                 // trackball: about the screen axis at right angles to the drag
+  const a = Math.hypot(dx, dy);
+  if (!a) return;
+  _ax.set(dy / a, dx / a, 0);
+  user.quaternion.premultiply(_q.setFromAxisAngle(_ax, a * 0.009)).normalize();
+}
+const pts = new Map();
+let pinch0 = 0, zoom0 = 1, lastTap = 0;
+const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+canvas.addEventListener('pointerdown', e => {
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pts.size === 2) { dragging = false; pinch0 = dist(); zoom0 = zoom; }
+  else if (pts.size === 1) {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    const now = performance.now();
+    if (now - lastTap < 300) resetView();
+    lastTap = now;
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size >= 2) { if (pinch0 > 0) { zoom = zoom0 * dist() / pinch0; applyZoom(); } return; }
+  if (!dragging) return;
+  turn(e.clientX - lx, e.clientY - ly);
+  lx = e.clientX; ly = e.clientY;
+});
+const up = e => {
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinch0 = 0;
+  if (pts.size === 1) { const p = [...pts.values()][0]; dragging = true; lx = p.x; ly = p.y; }   // back to turning, no jump
+  if (pts.size === 0) dragging = false;
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= Math.exp(-e.deltaY * 0.0015); applyZoom(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());   // iOS: no page zoom
+document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '繼續旋轉' : '暫停旋轉'; };
+function resetView() { zoom = 1; user.quaternion.identity(); angle = 0; applyZoom(); }
+document.getElementById('reset').onclick = resetView;
+const pb = document.getElementById('pat');
+if (pb) pb.onclick = () => {
+  if (!pattern) return;
+  pattern.visible = !pattern.visible;
+  pb.textContent = pattern.visible ? '隱藏場型' : '顯示場型';
+  document.querySelector('.legend').hidden = !pattern.visible;
+};
+
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
+  spin.rotation.set(0, angle, 0);
+  spin.position.y = Math.sin(now / 1400) * radius * 0.03;     // a slight float
+  renderer.render(scene, camera);
+});
+
+// native AR on the table, true size
+const ua = navigator.userAgent;
+const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const place = document.getElementById('place');
+if (ios) {
+  place.rel = 'ar'; place.href = FILES.top.usdz + '#allowsContentScaling=0';
+  place.appendChild(Object.assign(document.createElement('img'), { alt: '' }));
+} else if (/Android/i.test(ua)) {
+  place.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(FILES.top.glb)
+    + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent(CFG.title)
+    + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
+    + 'S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;';
+} else place.style.display = 'none';
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-"""AR files of the USRP B210 for phones: models/ar/b210-<pose>.glb (Android Scene Viewer) and .usdz (iPhone / iPad AR Quick Look).
+"""AR files of the USRP B210 (and, with the argument yagi, of the printed Yagi-Uda: models/ar/yagi-top.*) for phones: models/ar/b210-<pose>.glb (Android Scene Viewer) and .usdz (iPhone / iPad AR Quick Look).
 
     USDCORE=<folder with pxr> python -I tools/build_ar.py
 
@@ -118,7 +118,7 @@ def write_glb(path, j, bin_, R, t, spin=None):
     open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 12 + len(body)) + body)
 
 
-def write_usdz(path, j, bin_, R, t, spin=None):
+def write_usdz(path, j, bin_, R, t, spin=None, prim='B210'):
     tmp = tempfile.mkdtemp()
     try:
         tex_files = {}
@@ -129,11 +129,11 @@ def write_usdz(path, j, bin_, R, t, spin=None):
             name = f'tex{ti}{ext}'
             open(os.path.join(tmp, name), 'wb').write(bin_[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])
             tex_files[ti] = name
-        usda = os.path.join(tmp, 'b210.usdc')
+        usda = os.path.join(tmp, prim.lower() + '.usdc')
         st = Usd.Stage.CreateNew(usda)
         UsdGeom.SetStageUpAxis(st, UsdGeom.Tokens.y)
         UsdGeom.SetStageMetersPerUnit(st, 1.0)
-        root = UsdGeom.Xform.Define(st, '/B210')
+        root = UsdGeom.Xform.Define(st, '/' + prim)
         st.SetDefaultPrim(root.GetPrim())
         if spin:                                   # turntable: AR Quick Look plays and loops it
             fps = 30
@@ -141,11 +141,11 @@ def write_usdz(path, j, bin_, R, t, spin=None):
             st.SetStartTimeCode(0); st.SetEndTimeCode(spin * fps)
             op = root.AddRotateYOp()
             op.Set(0.0, 0); op.Set(360.0, spin * fps)
-        UsdGeom.Scope.Define(st, '/B210/Looks')
+        UsdGeom.Scope.Define(st, f'/{prim}/Looks')
 
         mats = []
         for mi, m in enumerate(j['materials']):
-            mp = f'/B210/Looks/m{mi}'
+            mp = f'/{prim}/Looks/m{mi}'
             mat = UsdShade.Material.Define(st, mp)
             sh = UsdShade.Shader.Define(st, mp + '/pbr')
             sh.CreateIdAttr('UsdPreviewSurface')
@@ -214,7 +214,7 @@ def write_usdz(path, j, bin_, R, t, spin=None):
                 base += len(pos)
             P, N, I = np.concatenate(P), np.concatenate(N), np.concatenate(I)
             name = j['materials'][mi].get('name', f'm{mi}').replace(' ', '_').replace('-', '_') or f'm{mi}'
-            mesh = UsdGeom.Mesh.Define(st, f'/B210/{name}_{mi}')
+            mesh = UsdGeom.Mesh.Define(st, f'/{prim}/{name}_{mi}')
             mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(P.astype(np.float32)))
             mesh.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(I) // 3, 3, np.int32)))
             mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(I.astype(np.int32)))
@@ -259,7 +259,27 @@ def showcase(j, bin_):
           f'glb {os.path.getsize(g) / 1e6:.1f} MB   usdz {os.path.getsize(u) / 1e6:.1f} MB')
 
 
+YAGI = os.path.join(ROOT, 'models', 'yagi-printed.glb')
+
+
+def yagi():
+    """the printed Yagi-Uda lying flat on the table (component side up), re-centred like the B210"""
+    j, bin_ = read_glb(YAGI)
+    R = POSES['top']
+    t = pose_offset(j, R)
+    g = os.path.join(OUT, 'yagi-top.glb')
+    u = os.path.join(OUT, 'yagi-top.usdz')
+    write_glb(g, j, bin_, R, t)
+    write_usdz(u, j, bin_, R, t, prim='Yagi')
+    lo, hi = bounds(j, R)
+    size = (hi - lo) * 1000
+    print(f'yagi top {size[0]:.1f} x {size[1]:.1f} x {size[2]:.1f} mm   glb {os.path.getsize(g) / 1e6:.1f} MB   usdz {os.path.getsize(u) / 1e6:.1f} MB')
+
+
 def main():
+    os.makedirs(OUT, exist_ok=True)
+    if sys.argv[1:] == ['yagi']:
+        return yagi()
     j, bin_ = read_glb(SRC)
     os.makedirs(OUT, exist_ok=True)
     showcase(j, bin_)

@@ -321,7 +321,10 @@ function turn(dx, dy) {                                 // trackball: about the 
 const pts = new Map();
 let pinch0 = 0, zoom0 = 1, lastTap = 0;
 const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+let lastTouch = -1e9;                                   // when the viewer last turned the view
+const _home = new THREE.Quaternion();                  // the original viewing angle (no turn of the viewer's own)
 canvas.addEventListener('pointerdown', e => {
+  lastTouch = performance.now();
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   if (pts.size === 2) { dragging = false; pinch0 = dist(); zoom0 = zoom; }
@@ -333,6 +336,7 @@ canvas.addEventListener('pointerdown', e => {
   }
 });
 canvas.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)) lastTouch = performance.now();
   if (!pts.has(e.pointerId)) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pts.size >= 2) { if (pinch0 > 0) { zoom = zoom0 * dist() / pinch0; applyZoom(); } return; }
@@ -364,6 +368,10 @@ let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
+  if (!dragging && pts.size === 0 && !paused && now - lastTouch > 1500 && !user.quaternion.equals(_home)) {
+    user.quaternion.slerp(_home, 1 - Math.exp(-dt / 0.9));                  // back onto the orbit over a few seconds
+    if (user.quaternion.angleTo(_home) < 0.001) user.quaternion.copy(_home);
+  }
   spin.rotation.set(0, angle, 0);
   spin.position.y = Math.sin(now / 1400) * radius * 0.03;     // a slight float
   renderer.render(scene, camera);

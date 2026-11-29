@@ -1,84 +1,138 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>USRP B210 · AR | GeoTrust - F459</title><meta name="robots" content="noindex">
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000"><meta name="robots" content="noindex">
+<title>USRP B210 · AR | GeoTrust - F459</title>
 <link rel="icon" href="../../favicon.ico?v=logo2" sizes="any">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;background:#0b1220;color:#e8eef7;font:15px/1.5 "Noto Sans TC",system-ui,sans-serif}
-  .wrap{display:flex;flex-direction:column;height:100%;height:100dvh}
-  header{padding:12px 16px 4px} h1{margin:0;font-size:19px} header p{margin:3px 0 0;color:#9fb0c8;font-size:12.5px}
-  model-viewer{flex:1;width:100%;min-height:0;background:radial-gradient(#26334a,#0b1220 70%);--poster-color:transparent}
-  .bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}
-  .bar button,.pose{flex:1 1 auto;min-width:64px;padding:10px 8px;border:1px solid #33415c;border-radius:10px;background:#152036;color:#e8eef7;
-    font:600 14px/1.2 inherit;text-align:center;text-decoration:none;cursor:pointer}
-  .bar button:active,.pose:active{background:#22314f}
-  .pose{background:#1a73e8;border-color:#1a73e8;color:#fff} .pose img{display:none}
-  .poses[hidden],#noar[hidden]{display:none}
-  #noar{margin:0 16px 8px;padding:10px;border-radius:10px;background:#33415c;font-size:13px;text-align:center}
-  footer{padding:2px 16px 14px;color:#9fb0c8;font-size:12px} footer a{color:#7fd1c7}
-</style></head><body><div class="wrap">
-<header><h1>USRP B210 · AR</h1><p>依實驗室這塊板子的照片 1:1 還原（板 100 × 154.7 mm，含接頭 176.9 mm）。AR 裡是實際大小，平放在桌面上、由接頭著地。</p></header>
-<model-viewer id="mv" src="../../models/ar/b210-top.glb?v=73ee4081" ios-src="../../models/ar/b210-top.usdz?v=61dd7ed5" alt="USRP B210 電路板 3D 模型"
-  camera-controls disable-pan touch-action="none" interaction-prompt="none"
-  camera-target="0m 0.0085m 0m" camera-orbit="35deg 55deg 0.32m" field-of-view="30deg"
-  min-camera-orbit="-Infinity 0deg 0.14m" max-camera-orbit="Infinity 180deg 0.7m"
-  shadow-intensity="1" shadow-softness="0.6" exposure="1.05" environment-image="neutral"
-  ar ar-modes="scene-viewer quick-look webxr" ar-scale="fixed" ar-placement="floor" xr-environment></model-viewer>
-<div class="bar" aria-label="視角">
-  <button type="button" data-orbit="35deg 55deg 0.32m">斜看</button>
-  <button type="button" data-orbit="0deg 0.01deg 0.30m">俯視</button>
-  <button type="button" data-orbit="0deg 88deg 0.30m">平視</button>
-  <button type="button" data-orbit="0deg 179.99deg 0.30m">底面</button>
-  <button type="button" data-turn="-45">↺ 45°</button>
-  <button type="button" data-turn="45">45° ↻</button>
-</div>
-<div class="bar poses" hidden><a class="pose" data-pose="top" href="#"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">AR：正面朝上</a><a class="pose" data-pose="bottom" href="#"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">AR：背面朝上</a><a class="pose" data-pose="upright" href="#"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">AR：直立</a></div>
-<p id="noar" hidden>這個瀏覽器不支援 AR；上方的 3D 模型可以拖曳轉到任何角度、雙指縮放。</p>
-<footer>掃描 QR code 會直接開啟 AR；從 AR 回來後可以換另一個擺放方式再看。<a href="../">回設備總覽</a></footer>
-</div>
-<script>
-  const FILES = {"top": {"glb": "https://enhancement-social.org/F459/models/ar/b210-top.glb?v=73ee4081", "usdz": "../../models/ar/b210-top.usdz?v=61dd7ed5"}, "bottom": {"glb": "https://enhancement-social.org/F459/models/ar/b210-bottom.glb?v=3bbaef8c", "usdz": "../../models/ar/b210-bottom.usdz?v=6acc3b2b"}, "upright": {"glb": "https://enhancement-social.org/F459/models/ar/b210-upright.glb?v=11a8edb8", "usdz": "../../models/ar/b210-upright.usdz?v=81c2de4b"}};
-  const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/i.test(ua);
-  const back = location.href.split('#')[0] + '#noauto';
-  function androidUrl(pose) {
-    return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(FILES[pose].glb)
-      + '&mode=ar_preferred&resizable=false&enable_vertical_placement=' + (pose === 'upright')
-      + '&title=' + encodeURIComponent('USRP B210')
-      + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
-      + 'S.browser_fallback_url=' + encodeURIComponent(back) + ';end;';
-  }
-  const iosUrl = pose => FILES[pose].usdz + '#allowsContentScaling=0';
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  video,canvas{position:fixed;inset:0;width:100%;height:100%}
+  video{object-fit:cover;background:#000}
+  canvas{touch-action:none}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 18px;
+    background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+  .top b{font-size:17px} .top span{display:block;font-size:12px;opacity:.8}
+  .bot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    padding:18px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .bot a,.bot button{padding:11px 16px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#111;
+    font:600 14px/1 inherit;text-decoration:none;cursor:pointer}
+  .bot a.alt,.bot button.alt{background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .bot img{display:none}
+  #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 140px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
+  #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<div class="top"><b>USRP B210</b><span>F459 Lab · 依實驗室這塊板子的照片 1:1 還原 · 拖曳可轉動</span></div>
+<div id="msg">正在開啟相機…</div>
+<div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="pause" class="alt" type="button">暫停旋轉</button><a class="alt" href="../">設備總覽</a></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-  // straight into AR when the page is opened (once per visit: coming back from AR lands on this page, not in a loop)
-  if ((ios || android) && location.hash !== '#noauto' && !sessionStorage.getItem('b210-ar')) {
-    sessionStorage.setItem('b210-ar', '1');
-    location.href = ios ? iosUrl('top') : androidUrl('top');
-  }
+const MODEL = '../../models/usrp-b210.glb?v=5dc2680e';
+const FILES = {"top": {"glb": "https://enhancement-social.org/F459/models/ar/b210-top.glb?v=73ee4081", "usdz": "../../models/ar/b210-top.usdz?v=cdf6c2b7"}, "showcase": {"glb": "https://enhancement-social.org/F459/models/ar/b210-showcase.glb?v=929eb54a", "usdz": "../../models/ar/b210-showcase.usdz?v=a1a3dec9"}};
+const TILT = 25 * Math.PI / 180;      // leaning back from facing the viewer
+const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
+const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
 
-  // the three AR poses: plain AR links (rel="ar" is how Safari hands a .usdz to Quick Look)
-  const poses = document.querySelector('.poses');
-  if (ios || android) {
-    poses.hidden = false;
-    for (const a of poses.querySelectorAll('a')) {
-      const pose = a.dataset.pose;
-      if (ios) { a.rel = 'ar'; a.href = iosUrl(pose); } else a.href = androidUrl(pose);
-    }
+// ---- the camera feed behind
+const msg = document.getElementById('msg');
+const video = document.getElementById('cam');
+async function startCamera() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = s; await video.play(); msg.textContent = '';
+  } catch (e) {
+    msg.innerHTML = '需要相機權限才能把板子疊在畫面上。<br><button type="button">開啟相機</button>';
+    msg.querySelector('button').onclick = startCamera;
+    video.style.display = 'none';
+    document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)';
   }
+}
+startCamera();
 
-  // the 3D view: always centred on the board, any angle
-  const mv = document.getElementById('mv');
-  mv.addEventListener('load', () => { if (!ios && !android && !mv.canActivateAR) document.getElementById('noar').hidden = false; });
-  for (const b of document.querySelectorAll('.bar button')) {
-    b.addEventListener('click', () => {
-      if (b.dataset.orbit) mv.cameraOrbit = b.dataset.orbit;
-      else {
-        const o = mv.getCameraOrbit();
-        mv.cameraOrbit = `${o.theta * 180 / Math.PI + Number(b.dataset.turn)}deg ${o.phi * 180 / Math.PI}deg ${o.radius}m`;
-      }
-      mv.cameraTarget = '0m 0.0085m 0m';
-    });
-  }
+// ---- the board, drawn over it, locked to the middle of the screen
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(0.4, 0.8, 1); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
+const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10);
+
+const spin = new THREE.Group();      // turns about the screen's vertical axis
+const tilt = new THREE.Group();      // face toward the viewer, leaning back by TILT
+spin.add(tilt); scene.add(spin);
+tilt.rotation.x = Math.PI / 2 - TILT;
+let radius = 0.09;
+
+new GLTFLoader().load(MODEL, g => {
+  const m = g.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  const c = box.getCenter(new THREE.Vector3());
+  m.position.sub(c);                                  // turn about its own middle
+  radius = box.getSize(new THREE.Vector3()).length() / 2;
+  tilt.add(m);
+  fit();
+}, undefined, () => { msg.textContent = '模型載入失敗，請重新整理。'; });
+
+// distance: as far as a real board would be to fill about 70 % of the narrower side (at least 25 cm)
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const v = VFOV * Math.PI / 180, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+  const narrow = Math.min(v, hf);
+  const d = Math.max(0.25, radius / (0.7 * Math.tan(narrow / 2)));
+  camera.position.set(0, 0, d); camera.lookAt(0, 0, 0);
+  camera.near = d / 20; camera.far = d * 20;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', fit);
+
+// drag to turn it by hand; it keeps turning on its own afterwards
+let dragging = false, lx = 0, ly = 0, yaw = 0, pitch = 0, paused = false;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lx) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.01));
+  lx = e.clientX; ly = e.clientY;
+});
+addEventListener('pointerup', () => { dragging = false; });
+document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '繼續旋轉' : '暫停旋轉'; };
+
+let last = performance.now(), angle = 0;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!dragging && !paused) angle += SPIN * dt;
+  spin.rotation.set(pitch, angle + yaw, 0, 'XYZ');
+  spin.position.y = Math.sin(now / 1400) * radius * 0.03;     // a slight float
+  renderer.render(scene, camera);
+});
+
+// native AR on the table, true size
+const ua = navigator.userAgent;
+const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const place = document.getElementById('place');
+if (ios) {
+  place.rel = 'ar'; place.href = FILES.top.usdz + '#allowsContentScaling=0';
+  place.appendChild(Object.assign(document.createElement('img'), { alt: '' }));
+} else if (/Android/i.test(ua)) {
+  place.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(FILES.top.glb)
+    + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent('USRP B210')
+    + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
+    + 'S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end;';
+} else place.style.display = 'none';
 </script>
 </body></html>

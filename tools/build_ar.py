@@ -7,6 +7,7 @@ right under the phone's aiming point at true size (metres, 1:1).
   top      lying flat, component side up (as it sits on a desk)
   bottom   lying flat, turned over: the solder side up
   upright  standing on its rear edge, component side facing the viewer
+  showcase hovering 5 cm above the surface, tilted 25 deg toward the viewer, turning once every 10 s (animated)
 The .glb is the site model with the pose on its root node (meshes untouched); the .usdz carries the same meshes merged by
 material, with UsdPreviewSurface materials (base colour / texture, metal, roughness, normal map).
 Needs Pixar's USD (pip package usd-core; pass its folder in USDCORE if it is not on the path).
@@ -86,12 +87,30 @@ def quat(R):
     return [1.0, 0.0, 0.0, 0.0] if R[0, 0] > 0 else [0.0, 1.0, 0.0, 0.0]
 
 
-def write_glb(path, j, bin_, R, t):
+def write_glb(path, j, bin_, R, t, spin=None):
     j = json.loads(json.dumps(j))
     root = j['scenes'][0]['nodes'][0]
     nd = j['nodes'][root]
     nd['rotation'] = [round(v, 9) for v in quat(R)]
     nd['translation'] = [round(float(v), 9) for v in t]
+    if spin:                                   # a turntable node around the vertical axis, animated, looping
+        bin_ = bin_ + bytes(-len(bin_) % 4)
+        times = np.array([spin * k / 4 for k in range(5)], np.float32)
+        quats = np.array([[0, math.sin(math.radians(90 * k) / 2), 0, math.cos(math.radians(90 * k) / 2)] for k in range(5)], np.float32)
+        views = []
+        for arr in (times, quats):
+            views.append(len(j['bufferViews']))
+            j['bufferViews'].append({'buffer': 0, 'byteOffset': len(bin_), 'byteLength': arr.nbytes})
+            bin_ += arr.tobytes()
+        j['buffers'][0]['byteLength'] = len(bin_)
+        ai = len(j['accessors'])
+        j['accessors'] += [{'bufferView': views[0], 'componentType': 5126, 'count': 5, 'type': 'SCALAR', 'min': [0.0], 'max': [float(spin)]},
+                           {'bufferView': views[1], 'componentType': 5126, 'count': 5, 'type': 'VEC4'}]
+        spin_node = len(j['nodes'])
+        j['nodes'].append({'name': 'Turntable', 'children': [root]})
+        j['scenes'][0]['nodes'] = [spin_node]
+        j['animations'] = [{'name': 'spin', 'samplers': [{'input': ai, 'output': ai + 1, 'interpolation': 'LINEAR'}],
+                            'channels': [{'sampler': 0, 'target': {'node': spin_node, 'path': 'rotation'}}]}]
     js = json.dumps(j, separators=(',', ':')).encode()
     js += b' ' * (-len(js) % 4)
     bb = bin_ + b'\0' * (-len(bin_) % 4)
@@ -99,7 +118,7 @@ def write_glb(path, j, bin_, R, t):
     open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 12 + len(body)) + body)
 
 
-def write_usdz(path, j, bin_, R, t):
+def write_usdz(path, j, bin_, R, t, spin=None):
     tmp = tempfile.mkdtemp()
     try:
         tex_files = {}
@@ -116,6 +135,12 @@ def write_usdz(path, j, bin_, R, t):
         UsdGeom.SetStageMetersPerUnit(st, 1.0)
         root = UsdGeom.Xform.Define(st, '/B210')
         st.SetDefaultPrim(root.GetPrim())
+        if spin:                                   # turntable: AR Quick Look plays and loops it
+            fps = 30
+            st.SetTimeCodesPerSecond(fps); st.SetFramesPerSecond(fps)
+            st.SetStartTimeCode(0); st.SetEndTimeCode(spin * fps)
+            op = root.AddRotateYOp()
+            op.Set(0.0, 0); op.Set(360.0, spin * fps)
         UsdGeom.Scope.Define(st, '/B210/Looks')
 
         mats = []
@@ -213,9 +238,31 @@ def write_usdz(path, j, bin_, R, t):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+SHOWCASE_TILT = 25          # deg, the board leaning toward the viewer
+SHOWCASE_HOVER = 0.05       # m, gap between its lowest point and the surface
+SHOWCASE_SPIN = 10          # s per turn
+
+
+def showcase(j, bin_):
+    """the board hovering at true size, tilted toward the viewer, turning slowly about the vertical through its middle"""
+    R = rot_x(-SHOWCASE_TILT)
+    lo, hi = bounds(j, R)
+    c = (lo + hi) / 2
+    half = (hi - lo) / 2
+    # the lowest point over a whole turn: the tilt fixes the vertical extent, the spin does not change it
+    t = -c + np.array([0.0, half[1] + SHOWCASE_HOVER, 0.0])
+    g = os.path.join(OUT, 'b210-showcase.glb')
+    u = os.path.join(OUT, 'b210-showcase.usdz')
+    write_glb(g, j, bin_, R, t, spin=SHOWCASE_SPIN)
+    write_usdz(u, j, bin_, R, t, spin=SHOWCASE_SPIN)
+    print(f'showcase tilt {SHOWCASE_TILT} deg, centre {1000 * (half[1] + SHOWCASE_HOVER):.0f} mm up, {SHOWCASE_SPIN} s per turn   '
+          f'glb {os.path.getsize(g) / 1e6:.1f} MB   usdz {os.path.getsize(u) / 1e6:.1f} MB')
+
+
 def main():
     j, bin_ = read_glb(SRC)
     os.makedirs(OUT, exist_ok=True)
+    showcase(j, bin_)
     for pose, R in POSES.items():
         t = pose_offset(j, R)
         g = os.path.join(OUT, f'b210-{pose}.glb')

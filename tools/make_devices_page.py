@@ -73,6 +73,7 @@ def main():
     open(OUT, 'w', encoding='utf-8').write(head + body)
     print(os.path.relpath(OUT, ROOT), round(len(head + body) / 1024), 'KB')
     write_ar_page(src, mv)
+    write_link_page(src)
 
 
 SITE = 'https://enhancement-social.org/F459'
@@ -88,7 +89,7 @@ def _ver(path):
 AR_PAGES = [
     dict(key='b210', out=('devices', 'ar'), title='USRP B210', model=r'models/usrp-b210\.glb[^"]*',
          sub='F459 Lab · 依實驗室這塊板子的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
-         down={'re': '^(USB|DC jack|10MHz|PPS)'}, pattern=False, roll=0),
+         down={'re': '^(USB|DC[ _]jack|10MHz|PPS)'}, pattern=False, roll=0),
     dict(key='yagi', out=('devices', 'ar', 'yagi'), title='印刷式 Yagi-Uda', model=r'models/yagi-printed\.glb[^"]*',
          sub='F459 Lab · 依實驗室這片天線的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
          down={'vec': [0, 0, 1]}, pattern=True, roll=45),
@@ -397,6 +398,23 @@ if (ios) {
 
 
 LEGEND = '<div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>'
+
+
+def write_link_page(src):
+    """devices/ar/link/: the whole GeoTrust link in the camera view (tools/ar-link.html): laptop -> USB 3.0 -> USRP
+    B210 -> SMA coax -> printed Yagi-Uda, with the antenna's radiation pattern and its main-beam coverage."""
+    t = open(os.path.join(HERE, 'ar-link.html'), encoding='utf-8').read()
+    t = t[t.index('<!DOCTYPE html>') + len('<!DOCTYPE html>'):]
+    t = re.sub(r'^\s*<!--.*?-->', '', t, count=1, flags=re.S)
+    pre = '../../../'
+    b210 = re.search(r'src="\.\./(models/usrp-b210\.glb[^"]*)"', src).group(1)
+    yagi = re.search(r'src="\.\./(models/yagi-printed\.glb[^"]*)"', src).group(1)
+    logo = os.path.join(ROOT, 'logo.png')
+    page = ('<!DOCTYPE html>' + t).replace('__PREFIX__', pre).replace('__B210__', pre + b210).replace('__YAGI__', pre + yagi)         .replace('__LOGO__', f'{pre}logo.png?v={_ver(logo)}')
+    out = os.path.join(ROOT, 'devices', 'ar', 'link', 'index.html')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w', encoding='utf-8').write(page)
+    print(os.path.relpath(out, ROOT))
 
 
 if __name__ == '__main__':

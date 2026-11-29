@@ -19,6 +19,15 @@
   figcaption b{font-size:18px}
   figcaption span{display:block;color:var(--dim);font-size:14px;margin-top:4px}
   figcaption code{color:var(--mint)}
+  figure.link{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+  figure.link .link-shot img{display:block;width:100%;height:auto}
+  figure.link figcaption{border-top:0;border-left:1px solid #ffffff12}
+  .link-go{display:flex !important;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px !important}
+  .link-go>a{padding:10px 16px;border-radius:999px;background:var(--mint,#7fd1c7);color:#07111f;font-weight:700;text-decoration:none}
+  .link-qr{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:10px;background:#fff;color:#1b2533;font:600 12px/1.35 "Noto Sans TC",sans-serif}
+  .link-qr[hidden]{display:none}
+  .link-qr .qr svg{display:block;width:84px;height:84px}
+  @media (max-width:760px){figure.link{grid-template-columns:1fr} figure.link figcaption{border-left:0;border-top:1px solid #ffffff12}}
 
   /* engineering view: a CAD viewport */
   body.eng model-viewer{background:linear-gradient(#ffffff,#eef1f5)}
@@ -140,6 +149,14 @@
       <div class="ar-qr" hidden data-url="https://enhancement-social.org/F459/devices/ar/yagi/"><div class="qr"></div><span>手機掃描<br>看 AR＋輻射場型</span></div>
     </model-viewer>
     <figcaption><b>印刷式 Yagi-Uda</b><span>依實驗室這片天線的正反面實拍照片 1:1 還原：兩面板面就是照片本身 · FR4 板長 320 mm、饋入端寬 184 mm、離饋入端 137.5 mm 起收窄到尖端 72 mm · 銅箔新月形接地面＋饋線＋8 對正反面交錯的振子 · 端射 SMA 接頭</span></figcaption>
+  </figure>
+  <figure class="link">
+    <a class="link-shot" href="ar/link/"><img src="../models/ar/link-preview.jpg?v=f56a080c" alt="GeoTrust 完整鏈路：筆電、USRP B210、印刷式 Yagi-Uda 與其輻射場型" loading="lazy" width="800" height="600"></a>
+    <figcaption><b>GeoTrust 完整鏈路 · AR</b>
+      <span>筆電（GeoTrust 合成 GPS／北斗基頻訊號）→ USB 3.0 → USRP B210（升頻到 L1／B1 射頻）→ SMA 同軸線（TX/RX A）→ 印刷式 Yagi-Uda（定向發射）。
+      三件設備都是實際尺寸，接線接到各自真實的接頭位置；天線上疊著輻射場型（依 HFSS 2024 R2 結果圖重建，峰值 10.02 dBi）與主波束覆蓋範圍（HPBW ≈ 60°，距離為示意）。</span>
+      <span class="link-go"><a href="ar/link/">開啟完整鏈路 →</a><span class="link-qr" hidden data-url="https://enhancement-social.org/F459/devices/ar/link/"><span class="qr"></span>手機掃描，疊在相機畫面上看</span></span>
+    </figcaption>
   </figure>
 </main>
 <section class="tests" aria-label="測試設備">
@@ -398,7 +415,7 @@
   // ---- AR (B210, Yagi): phones get model-viewer's AR button; elsewhere a QR code that opens the camera AR page on a phone
   {
     const boxes = [...document.querySelectorAll('model-viewer[ar] .ar-qr')];
-    if (boxes.length) {
+    if (boxes.length || document.querySelector('.link-qr')) {
       const draw = (mv, box) => {
         if (mv.canActivateAR || !window.qrcode) return;
         const q = qrcode(0, 'M'); q.addData(box.dataset.url); q.make();
@@ -407,10 +424,18 @@
       };
       const lib = document.createElement('script');
       lib.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
-      lib.onload = () => boxes.forEach(box => {
-        const mv = box.closest('model-viewer');
-        mv.loaded ? draw(mv, box) : mv.addEventListener('load', () => draw(mv, box), { once: true });
-      });
+      lib.onload = () => {
+        boxes.forEach(box => {
+          const mv = box.closest('model-viewer');
+          mv.loaded ? draw(mv, box) : mv.addEventListener('load', () => draw(mv, box), { once: true });
+        });
+        // the full-link card: a QR code wherever a phone is not already in hand
+        if (!matchMedia('(pointer: coarse)').matches) document.querySelectorAll('.link-qr').forEach(box => {
+          const q = qrcode(0, 'M'); q.addData(box.dataset.url); q.make();
+          box.querySelector('.qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+          box.hidden = false;
+        });
+      };
       document.head.appendChild(lib);
     }
   }

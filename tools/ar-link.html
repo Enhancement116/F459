@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- Source of devices/ar/link/ (written by tools/make_devices_page.py, which fills the __PLACEHOLDERS__):
+     the whole GeoTrust link in the phone's camera view: laptop -> USB 3.0 -> USRP B210 -> SMA coax -> printed
+     Yagi-Uda, with the antenna's radiation pattern and its main-beam coverage. -->
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000"><meta name="robots" content="noindex">
+<title>GeoTrust 完整鏈路 · AR | GeoTrust - F459</title>
+<link rel="icon" href="__PREFIX__favicon.ico?v=logo2" sizes="any">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  video,canvas{position:fixed;inset:0;width:100%;height:100%}
+  video{object-fit:cover;background:#000}
+  canvas{touch-action:none}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 18px;
+    background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+  .top b{font-size:17px} .top span{display:block;font-size:12px;opacity:.8}
+  .scale{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 82px);padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);font-size:12px;pointer-events:none}
+  .chain{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 112px);padding:6px 9px;border-radius:10px;background:rgba(0,0,0,.45);font-size:11.5px;line-height:1.5;pointer-events:none}
+  .chain i{font-style:normal;opacity:.65}
+  .bot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    padding:18px 12px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .bot a,.bot button{padding:10px 13px;border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);
+    font:600 13.5px/1 inherit;text-decoration:none;cursor:pointer}
+  .bot button.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent}
+  #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
+  #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
+  .legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);padding:8px 8px 6px;border-radius:10px;background:rgba(0,0,0,.5);
+    font-size:10.5px;line-height:1.15;pointer-events:none}
+  .legend[hidden]{display:none}
+  .legend b{display:block;font-size:11px;margin-bottom:4px} .legend .s{display:flex;gap:5px}
+  .legend .bar{width:10px;border-radius:3px;background:linear-gradient(hsl(0 100% 50%),hsl(60 100% 50%),hsl(120 100% 50%),hsl(180 100% 50%),hsl(240 100% 50%))}
+  .legend .t{display:flex;flex-direction:column;justify-content:space-between;height:140px}
+  .legend small{display:block;margin-top:5px;opacity:.8;max-width:92px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<div class="top"><b>GeoTrust 完整鏈路</b><span>F459 Lab · 筆電 → USB 3.0 → USRP B210 → SMA 同軸線 → 印刷式 Yagi-Uda · 拖曳 360° 轉動 · 雙指縮放</span></div>
+<div id="scale" class="scale"></div>
+<div class="chain">① 筆電：GeoTrust 合成 GPS／北斗基頻訊號<br><i>↓ USB 3.0</i><br>② USRP B210：升頻到 L1 / B1 射頻<br><i>↓ SMA 同軸線（TX/RX A）</i><br>③ Yagi-Uda：定向發射，主波束朝尖端</div>
+<div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>
+<div id="msg">正在開啟相機…</div>
+<div class="bot"><button id="reset" type="button">重設視角</button><button id="pause" type="button">暫停旋轉</button>
+<button id="pat" class="on" type="button">輻射場型</button><button id="cov" class="on" type="button">覆蓋範圍</button><a href="__PREFIX__devices/">設備總覽</a></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const B210 = '__B210__', YAGI = '__YAGI__', LOGO = '__LOGO__';
+const B210_YAW = 18 * Math.PI / 180;    // the B210 turned a little on the table, not squared up
+const YAGI_ELEV = 40 * Math.PI / 180;   // the antenna's beam 40 deg above the horizon, pointing on from the B210's RF edge
+const LONG_FOV = 66;                  // a phone's main camera: field of view along the picture's long side (deg)
+const REAL_D = 0.40;                  // 1:1 = the size the real thing has 40 cm in front of the lens (farther if it does not fit)
+const SPIN = 2 * Math.PI / 24;        // one turn every 24 s
+const VIEW_TILT = 22 * Math.PI / 180; // the table seen a little from above
+
+// ---- the camera feed behind
+const msg = document.getElementById('msg');
+const video = document.getElementById('cam');
+async function startCamera() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = s; await video.play(); msg.textContent = '';
+  } catch (e) {
+    msg.innerHTML = '需要相機權限才能把設備疊在畫面上。<br><button type="button">開啟相機</button>';
+    msg.querySelector('button').onclick = startCamera;
+    video.style.display = 'none';
+    document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)';
+  }
+}
+// the camera only on a phone / tablet; on a computer the set-up on its own (no webcam prompt)
+if (matchMedia('(pointer: coarse)').matches) startCamera();
+else { msg.textContent = '用手機掃描設備總覽上的 QR code，可以疊在相機畫面上看。'; video.style.display = 'none'; document.body.style.background = 'radial-gradient(#33415c,#0b1220 75%)'; }
+
+// ---- renderer, light, soft shadows on the table
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.7));
+const camera = new THREE.PerspectiveCamera(LONG_FOV, 1, 0.01, 20);
+
+const user = new THREE.Group();       // the viewer's free trackball turning
+const view = new THREE.Group();       // the table leaning toward the viewer
+const spin = new THREE.Group();       // the slow turn about the table's vertical
+const rig = new THREE.Group();        // the set-up itself, table top at y = 0, centred
+user.add(view); view.add(spin); spin.add(rig); scene.add(user);
+view.rotation.x = VIEW_TILT;
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(-0.4, 1.2, 0.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.1, far: 3 });
+rig.add(sun); rig.add(sun.target);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(0.45, 64), new THREE.ShadowMaterial({ opacity: 0.32 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; rig.add(ground);
+
+const mat = (c, m = 0, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
+const shadowed = o => o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+
+// ---- the laptop (generic aluminium, 14", GeoTrust on the screen), left of the table, facing the viewer
+const LAP = { w: 0.320, d: 0.222, t: 0.016, lid: 0.006, open: 110 };
+const laptop = new THREE.Group(); rig.add(laptop);
+laptop.position.set(-0.15, 0, -0.06);
+{
+  const alu = mat(0xb9bcc1, 0.85, 0.38), dark = mat(0x1b1c1f, 0.2, 0.6);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(LAP.w, LAP.t, LAP.d), alu); base.position.y = LAP.t / 2; laptop.add(base);
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.86, LAP.d * 0.42), dark);   // keyboard well
+  kb.rotation.x = -Math.PI / 2; kb.position.set(0, LAP.t + 0.0002, -LAP.d * 0.14); laptop.add(kb);
+  const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0158, 0.0012, 0.0152), mat(0x26272b, 0.1, 0.7), 14 * 6);
+  let k = 0; const mtx = new THREE.Matrix4();
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 14; col++) {
+    mtx.makeTranslation(-LAP.w * 0.43 + 0.0098 + col * 0.0193, LAP.t + 0.0008, -LAP.d * 0.14 - LAP.d * 0.21 + 0.0102 + row * 0.0172);
+    keys.setMatrixAt(k++, mtx);
+  }
+  laptop.add(keys);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.115, 0.072), mat(0xaeb1b6, 0.6, 0.3));
+  pad.rotation.x = -Math.PI / 2; pad.position.set(0, LAP.t + 0.0002, LAP.d * 0.28); laptop.add(pad);
+  // USB-C / USB-A port on the right side, where the cable leaves
+  const port = new THREE.Mesh(new THREE.BoxGeometry(0.001, 0.0045, 0.012), mat(0x050505, 0, 0.8));
+  port.position.set(LAP.w / 2 + 0.0004, LAP.t * 0.5, 0.01); laptop.add(port);
+  // lid on the back hinge, opened LAP.open degrees
+  const hinge = new THREE.Group(); hinge.position.set(0, LAP.t, -LAP.d / 2); laptop.add(hinge);
+  const lid = new THREE.Group(); hinge.add(lid);
+  lid.rotation.x = -LAP.open * Math.PI / 180;                       // closed = lying on the base toward the front; open 110 deg
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(LAP.w, LAP.lid, LAP.d), alu); shell.position.set(0, LAP.lid / 2, LAP.d / 2); lid.add(shell);
+  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.97, LAP.d * 0.95), mat(0x0a0a0b, 0.1, 0.4));
+  bezel.rotation.x = Math.PI / 2;                                   // the lid's inner face (-Y when closed) bezel.position.set(0, -0.0001, LAP.d / 2); lid.add(bezel);
+  const sw = LAP.w * 0.92, sh = sw * 10 / 16;
+  // the screen: the GeoTrust logo and name on the site's dark navy
+  const sc = document.createElement('canvas'); sc.width = 1280; sc.height = 800;
+  const sx = sc.getContext('2d');
+  const paint = img => {
+    const g = sx.createRadialGradient(640, 360, 40, 640, 400, 760);
+    g.addColorStop(0, '#16233d'); g.addColorStop(1, '#070b14');
+    sx.fillStyle = g; sx.fillRect(0, 0, 1280, 800);
+    if (img) sx.drawImage(img, 640 - 150, 170, 300, 300);
+    sx.textAlign = 'center'; sx.fillStyle = '#ffffff';
+    sx.font = '700 104px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('GeoTrust', 640, 590);
+    sx.fillStyle = '#7fd1c7'; sx.font = '600 34px "Noto Sans TC",system-ui,sans-serif'; sx.fillText('BY F459 LAB', 640, 645);
+    tex.needsUpdate = true;
+  };
+  const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  paint(null);
+  const logo = new Image(); logo.onload = () => paint(logo); logo.src = LOGO;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  screen.rotation.set(Math.PI / 2, 0, 0); screen.position.set(0, -0.0004, LAP.d / 2 + 0.002); lid.add(screen);
+  shadowed(laptop);
+}
+// the port in rig space, and the way the cable leaves it
+const lapPort = new THREE.Vector3(laptop.position.x + LAP.w / 2 + 0.001, LAP.t * 0.5, laptop.position.z + 0.01);
+
+// ---- load the B210 and the Yagi, then lay out, cable and frame
+const loader = new GLTFLoader();
+const load = url => new Promise((ok, no) => loader.load(url, g => ok(g.scene), undefined, no));
+let pattern = null, beam = null, foot = 0.35, height = 0.35;
+Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
+  // a model's box in its own frame (its meshes' geometry under their local transforms)
+  const modelBox = (root, re) => {
+    const b = new THREE.Box3();
+    root.updateMatrixWorld(true);
+    const inv = root.matrixWorld.clone().invert();
+    root.traverse(o => { if (o.isMesh && re.test(o.name)) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))); } });
+    return b;
+  };
+  // B210 flat on the table, its rear edge (USB) toward the laptop (-X), RF edge toward the antenna (+X)
+  const bwrap = new THREE.Group(); rig.add(bwrap);
+  bwrap.rotation.y = Math.PI / 2 + B210_YAW;
+  bwrap.add(b210);
+  const bb = modelBox(b210, /./);                                     // in its own frame, not a world box of a turned scene
+  b210.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  bwrap.position.set(0.07, 0, 0.11);
+  shadowed(b210);
+  scene.updateMatrixWorld(true);
+  // connector points in each model's own frame, then into the rig
+  const toRig = (root, v) => rig.worldToLocal(v.clone().applyMatrix4(root.matrixWorld));
+  const ub = modelBox(b210, /^USB/), rb = modelBox(b210, /^RF[ _]A[ _]TX\/?RX[ _]socket/);   // TX/RX A, the rightmost of the four RF jacks seen from the front; three.js drops the '/' from part names
+  const usbIn = toRig(b210, new THREE.Vector3((ub.min.x + ub.max.x) / 2, (ub.min.y + ub.max.y) / 2, ub.min.z));   // the socket's mouth (rear edge)
+  const rfC = toRig(b210, rb.getCenter(new THREE.Vector3()));
+  const rigQ = () => rig.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const dirIn = (root, v) => v.clone().transformDirection(root.matrixWorld).applyQuaternion(rigQ()).normalize();
+  const usbDir = dirIn(b210, new THREE.Vector3(0, 0, -1)), rfDir = dirIn(b210, new THREE.Vector3(0, 0, 1));   // out of each socket
+
+  // Yagi on a stand just past the B210's RF edge, straight out from its TX/RX socket: the board leaning back about its
+  // (level) feed edge so the beam rises at YAGI_ELEV away from the B210, the end-launch SMA pointing down toward it
+  const ywrap = new THREE.Group(); rig.add(ywrap);
+  const rfH = new THREE.Vector3(rfDir.x, 0, rfDir.z).normalize();
+  ywrap.position.set(rfC.x + rfH.x * 0.15, 0.062, rfC.z + rfH.z * 0.15);
+  ywrap.rotation.set(-(Math.PI / 2 - YAGI_ELEV), Math.atan2(-rfH.x, -rfH.z), 0, 'YXZ');
+  const ytilt = new THREE.Group(); ywrap.add(ytilt);
+  ytilt.rotation.x = Math.PI / 2;                                     // model -Z (tip) -> up, model +Y (face) -> viewer
+  ytilt.add(yagi);
+  shadowed(yagi);
+  // the stand: a weighted round foot, a post, and a clamp on the back of the board's wide end
+  scene.updateMatrixWorld(true);
+  const stand = new THREE.Group(); rig.add(stand);
+  const steel = mat(0x2a2c30, 0.6, 0.4);
+  const grip = toRig(yagi, new THREE.Vector3(0, -0.004, -0.07));     // the clamp: on the back of the board, 7 cm up from the feed
+  const standFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.012, 48), steel); standFoot.position.set(grip.x, 0.006, grip.z); stand.add(standFoot);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, grip.y, 24), steel); post.position.set(grip.x, grip.y / 2, grip.z); stand.add(post);
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.022, 0.03), steel); clamp.position.copy(grip); clamp.quaternion.copy(ywrap.quaternion); stand.add(clamp);
+  shadowed(stand);
+  scene.updateMatrixWorld(true);
+  const ySma = toRig(yagi, new THREE.Vector3(0, 0, 0.0124));                                 // the socket face
+  const yDir = new THREE.Vector3(0, 0, 1).transformDirection(yagi.matrixWorld);            // out of the socket (down)
+  yDir.applyQuaternion(rig.getWorldQuaternion(new THREE.Quaternion()).invert());
+
+  // ---- cables
+  // one clean run: a single cubic curve that leaves a along da and arrives at b travelling against db, never under the table
+  const cable = (a, da, b, db, r, color, reach = 0.4) => {
+    const L = a.distanceTo(b) * reach;
+    const bez = new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(da, L), b.clone().addScaledVector(db, L), b);
+    const pts = bez.getSpacedPoints(80).map(p => { p.y = Math.max(p.y, r + 0.0005); return p; });
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 200, r, 12, false), mat(color, 0.05, 0.55));
+    m.castShadow = true; rig.add(m); return curve;
+  };
+  // USB 3.0: laptop side port -> along the table -> into the B210's USB 3.0 socket (its rear edge, facing -X)
+  const usbStart = lapPort.clone().add(new THREE.Vector3(0.019, 0, 0));
+  const usbEnd = usbIn.clone().addScaledVector(usbDir, 0.022);
+  cable(usbStart, new THREE.Vector3(1, 0, 0), usbEnd, usbDir, 0.0024, 0x1d1e21, 0.45);
+  const plug = (at, dir, len, w, h, color) => {                       // a moulded plug body along dir
+    const g = new THREE.Mesh(new THREE.BoxGeometry(len, h, w), mat(color, 0.1, 0.5));
+    g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize()); g.castShadow = true; rig.add(g);
+  };
+  plug(lapPort.clone().add(new THREE.Vector3(0.009, 0, 0)), new THREE.Vector3(1, 0, 0), 0.02, 0.013, 0.007, 0x1d1e21);
+  plug(usbIn.clone().addScaledVector(usbDir, 0.011), usbDir, 0.022, 0.014, 0.008, 0x1d1e21);
+  // SMA coax (RG-316 class): B210 TX/RX A -> out to the right -> along the table -> up into the Yagi's end-launch SMA
+  const rfOut = rfC.clone().addScaledVector(rfDir, 0.023);                 // the back of the SMA plug's boot
+  const yIn = ySma.clone().addScaledVector(yDir, 0.0235);
+  cable(rfOut, rfDir, yIn, yDir, 0.0016, 0x16120f, 0.45);
+  window.__link = { rfC, rfDir, ySma, yDir, usbIn, usbDir };
+  const smaPlug = (at, dir) => {
+    const g = new THREE.Group(); g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    const gold = mat(0xd4a64a, 1.0, 0.25);
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0046, 0.0046, 0.006, 6), gold); nut.position.y = 0.003; g.add(nut);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.011, 16), gold); body.position.y = 0.0105; g.add(body);
+    const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0019, 0.008, 16), mat(0x16120f, 0, 0.6)); boot.position.y = 0.019; g.add(boot);
+    shadowed(g); rig.add(g);
+  };
+  smaPlug(rfC.clone().addScaledVector(rfDir, 0.001), rfDir);
+  smaPlug(ySma.clone().addScaledVector(yDir, 0.0005), yDir);
+
+  // centre the set-up (the equipment itself, before the pattern and the beam go on) on the turning axis, in rig space
+  scene.updateMatrixWorld(true);
+  const all = new THREE.Box3(), inv = rig.matrixWorld.clone().invert();
+  for (const o of [laptop, bwrap, ywrap, stand]) o.traverse(m => {
+    if (!m.isMesh) return;
+    m.geometry.computeBoundingBox();
+    all.union(m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
+  });
+  const c = all.getCenter(new THREE.Vector3());
+  rig.position.set(-c.x, -c.y, -c.z);
+  // what has to fit: the footprint's radius about the turning axis (across the screen) and the height (up it)
+  foot = Math.hypot((all.max.x - all.min.x) / 2, (all.max.z - all.min.z) / 2);
+  height = all.max.y - all.min.y;
+
+  // ---- coverage: radiation pattern at the feed, and the main-beam cone toward the tip
+  pattern = makePattern(); yagi.add(pattern);
+  beam = makeBeam(); yagi.add(beam);
+  fit();
+}).catch(() => { msg.textContent = '模型載入失敗，請重新整理。'; });
+
+// ---- the Yagi's realized-gain pattern (model frame: feed at the origin, beam toward the tip -Z, board normal +Y),
+// rebuilt from the HFSS 2024 R2 plot: main lobe 10.02 dBi, two minor lobes behind on either side of the board
+const GMAX = 10.02, GLO = -20, R0 = 0.22;
+function gainDb(x, y, z) {
+  const a = -z, main = a > 0 ? Math.pow(a, 5) : 0;
+  const l1 = Math.max(0, 0.944 * y + 0.330 * z), l2 = Math.max(0, -0.944 * y + 0.330 * z);
+  return 10 * Math.log10(Math.pow(10, GMAX / 10) * main + 0.79 * (Math.pow(l1, 6) + Math.pow(l2, 6)) + 2e-4);
+}
+function makePattern() {
+  const geo = new THREE.SphereGeometry(1, 160, 80);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), g = gainDb(x, y, z);
+    const r = R0 * Math.max(0.015, Math.min(1, (g - GLO) / (GMAX - GLO)));
+    pos.setXYZ(i, x * r, y * r, z * r);
+    c.setHSL((1 - Math.max(0, Math.min(1, (g + 10) / 22.5))) * 2 / 3, 1, 0.5, THREE.SRGBColorSpace);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 2; return m;
+}
+// the main beam as a cone of half-power half-angle 30 deg toward the tip, fading out with distance, with range rings
+function makeBeam() {
+  const L = 0.9, half = 30 * Math.PI / 180, g = new THREE.Group();
+  const cone = new THREE.ConeGeometry(L * Math.tan(half), L, 64, 24, true);
+  cone.translate(0, -L / 2, 0); cone.rotateX(-Math.PI / 2);          // apex at the feed, opening along -Z
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { L: { value: L } },
+    vertexShader: 'varying float d; void main(){ d = -position.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform float L; varying float d; void main(){ float t = clamp(d / L, 0.0, 1.0); gl_FragColor = vec4(0.25, 0.95, 0.85, 0.30 * (1.0 - t) * smoothstep(0.0, 0.08, t)); }',
+  });
+  const mesh = new THREE.Mesh(cone, m); mesh.renderOrder = 1; g.add(mesh);
+  for (const f of [0.3, 0.6, 0.9]) {                                  // rings across the beam
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(f * Math.tan(half), 0.0012, 6, 96),
+      new THREE.MeshBasicMaterial({ color: 0x7ff5e0, transparent: true, opacity: 0.55 * (1 - f * 0.7), depthWrite: false }));
+    ring.position.z = -f; g.add(ring);
+  }
+  g.add(label('主波束 HPBW ≈ 60°', new THREE.Vector3(0.0, 0.02, -0.32)));
+  g.add(label('覆蓋範圍（示意，距離未按比例）', new THREE.Vector3(0.0, 0.02, -0.62)));
+  return g;
+}
+function label(text, at) {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = 640; c.height = 96; x.font = '600 40px "Noto Sans TC",system-ui,sans-serif';
+  x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.roundRect(4, 14, 632, 68, 34); x.fill();
+  x.fillStyle = '#bff8ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 320, 50);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: false, transparent: true }));
+  s.scale.set(0.16, 0.024, 1); s.position.copy(at); s.renderOrder = 3; return s;
+}
+
+// ---- true scale framing: the camera picture's field of view, 40 cm away or as far as needed for the set-up to fit
+let baseD = REAL_D, zoom = 1;
+const ZMIN = 0.35, ZMAX = 6;
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const t = Math.tan(LONG_FOV * Math.PI / 360);
+  camera.fov = h >= w ? LONG_FOV : 2 * Math.atan(t * h / w) * 180 / Math.PI;
+  const hy = Math.tan(camera.fov * Math.PI / 360), hx = hy * camera.aspect;
+  const across = foot, upDown = height / 2 * Math.cos(VIEW_TILT) + foot * Math.sin(VIEW_TILT);
+  baseD = Math.max(REAL_D, across / (0.94 * hx), upDown / (0.94 * hy));
+  applyZoom();
+}
+function applyZoom() {
+  zoom = Math.max(ZMIN, Math.min(ZMAX, zoom));
+  const d = baseD / zoom;
+  camera.position.set(0, 0, d); camera.lookAt(0, 0, 0);
+  camera.near = Math.max(0.002, d / 40); camera.far = d * 40;
+  camera.updateProjectionMatrix();
+  document.getElementById('scale').textContent = (Math.abs(zoom - 1) < 0.02 ? '1:1' : `${zoom.toFixed(1)}×`) + `（鏡頭前 ${Math.round(baseD * 100)} cm 的實際大小）`;
+}
+addEventListener('resize', fit);
+
+// ---- one finger turns (trackball, all the way round), two fingers zoom, wheel zooms, double tap resets
+let dragging = false, lx = 0, ly = 0, paused = false, angle = 0;
+const _ax = new THREE.Vector3(), _q = new THREE.Quaternion();
+function turn(dx, dy) {
+  const a = Math.hypot(dx, dy); if (!a) return;
+  _ax.set(dy / a, dx / a, 0);
+  user.quaternion.premultiply(_q.setFromAxisAngle(_ax, a * 0.009)).normalize();
+}
+const pts = new Map();
+let pinch0 = 0, zoom0 = 1, lastTap = 0;
+const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+canvas.addEventListener('pointerdown', e => {
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pts.size === 2) { dragging = false; pinch0 = dist(); zoom0 = zoom; }
+  else if (pts.size === 1) {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    const now = performance.now(); if (now - lastTap < 300) resetView(); lastTap = now;
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size >= 2) { if (pinch0 > 0) { zoom = zoom0 * dist() / pinch0; applyZoom(); } return; }
+  if (!dragging) return;
+  turn(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY;
+});
+const up = e => {
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinch0 = 0;
+  if (pts.size === 1) { const p = [...pts.values()][0]; dragging = true; lx = p.x; ly = p.y; }
+  if (pts.size === 0) dragging = false;
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= Math.exp(-e.deltaY * 0.0015); applyZoom(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
+function resetView() { zoom = 1; user.quaternion.identity(); angle = 0; applyZoom(); }
+document.getElementById('reset').onclick = resetView;
+document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '繼續旋轉' : '暫停旋轉'; };
+const toggle = (id, get, after) => { const b = document.getElementById(id); b.onclick = () => { const o = get(); if (!o) return; o.visible = !o.visible; b.classList.toggle('on', o.visible); after && after(o.visible); }; };
+toggle('pat', () => pattern, v => { document.querySelector('.legend').hidden = !v; });
+toggle('cov', () => beam);
+
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
+  spin.rotation.y = angle;
+  renderer.render(scene, camera);
+});
+</script>
+</body></html>

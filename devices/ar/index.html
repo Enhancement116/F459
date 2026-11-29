@@ -47,7 +47,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = '../../models/usrp-b210.glb?v=5dc2680e';
 const FILES = {"top": {"glb": "https://enhancement-social.org/F459/models/ar/b210-top.glb?v=73ee4081", "usdz": "../../models/ar/b210-top.usdz?v=cdf6c2b7"}};
-const CFG = {"title": "USRP B210", "down": {"re": "^(USB|DC jack|10MHz|PPS)"}, "pattern": false, "roll": 0};
+const CFG = {"title": "USRP B210", "down": {"re": "^(USB|DC[ _]jack|10MHz|PPS)"}, "pattern": false, "roll": 0};
 const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, the CFG.down edge pointing down
 const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
 const LONG_FOV = 66;                  // a phone's main camera: field of view along the picture's long side (deg)

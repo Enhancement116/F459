@@ -126,7 +126,7 @@ def write_ar_page(src, mv):
   camera-target="0m 0.0085m 0m" camera-orbit="35deg 55deg 0.32m" field-of-view="30deg"
   min-camera-orbit="-Infinity 0deg 0.14m" max-camera-orbit="Infinity 180deg 0.7m"
   shadow-intensity="1" shadow-softness="0.6" exposure="1.05" environment-image="neutral"
-  ar ar-modes="scene-viewer quick-look webxr" ar-scale="fixed" ar-placement="floor"></model-viewer>
+  ar ar-modes="scene-viewer quick-look webxr" ar-scale="fixed" ar-placement="floor" xr-environment></model-viewer>
 <div class="bar" aria-label="視角">
   <button type="button" data-orbit="35deg 55deg 0.32m">斜看</button>
   <button type="button" data-orbit="0deg 0.01deg 0.30m">俯視</button>

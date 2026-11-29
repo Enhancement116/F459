@@ -126,7 +126,7 @@ def write_ar_page(src, mv):
 </head><body>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
-<div class="top"><b>USRP B210</b><span>F459 Lab · 1:1 還原 · 拖曳轉動 · 雙指縮放 · 點兩下復原</span></div>
+<div class="top"><b>USRP B210</b><span>F459 Lab · 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放 · 點兩下復原</span></div>
 <div id="msg">正在開啟相機…</div>
 <div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="pause" class="alt" type="button">暫停旋轉</button><a class="alt" href="../">設備總覽</a></div>
 <script type="module">
@@ -136,7 +136,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = '__MODEL__';
 const FILES = __FILES__;
-const TILT = 25 * Math.PI / 180;      // leaning back from facing the viewer
+const LEAN = 15 * Math.PI / 180;      // leaning back from facing the viewer, RF connectors pointing down
 const SPIN = 2 * Math.PI / 10;        // one turn every 10 s
 const VFOV = 62;                      // a phone's main camera, portrait, vertical field of view (deg)
 
@@ -170,10 +170,10 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(0.4, 0.8
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
 const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10);
 
-const spin = new THREE.Group();      // turns about the screen's vertical axis
-const tilt = new THREE.Group();      // face toward the viewer, leaning back by TILT
-spin.add(tilt); scene.add(spin);
-tilt.rotation.x = Math.PI / 2 - TILT;
+const user = new THREE.Group();      // the viewer's own turning: a free trackball, any direction, all the way round
+const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
+const tilt = new THREE.Group();      // the board facing the viewer, its RF connector edge pointing down
+user.add(spin); spin.add(tilt); scene.add(user);
 let radius = 0.09;
 
 new GLTFLoader().load(MODEL, g => {
@@ -183,6 +183,19 @@ new GLTFLoader().load(MODEL, g => {
   m.position.sub(c);                                  // turn about its own middle
   radius = box.getSize(new THREE.Vector3()).length() / 2;
   tilt.add(m);
+  // orient: board face (its +Y) toward the viewer leaning back by LEAN, the RF connector edge straight down
+  m.updateMatrixWorld(true);
+  const rf = new THREE.Box3();
+  m.traverse(o => { if (o.isMesh && /^RF /.test(o.name)) rf.expandByObject(o); });
+  const up = new THREE.Vector3(0, 1, 0);
+  const r = rf.isEmpty() ? new THREE.Vector3(0, 0, 1) : rf.getCenter(new THREE.Vector3());
+  r.addScaledVector(up, -r.dot(up)).normalize();                       // RF direction in the board's plane
+  const sideM = new THREE.Vector3().crossVectors(up, r);
+  const n = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN));     // board face, toward the viewer
+  const down = new THREE.Vector3(0, -Math.cos(LEAN), Math.sin(LEAN)); // RF edge: down (and a little forward)
+  const sideW = new THREE.Vector3().crossVectors(n, down);
+  const W = new THREE.Matrix4().makeBasis(down, n, sideW), B = new THREE.Matrix4().makeBasis(r, up, sideM);
+  tilt.quaternion.setFromRotationMatrix(W.multiply(B.transpose()));
   fit();
 }, undefined, () => { msg.textContent = '模型載入失敗，請重新整理。'; });
 
@@ -208,8 +221,15 @@ function applyZoom() {
 }
 addEventListener('resize', fit);
 
-// one finger (or mouse) drags to turn it; two fingers pinch to zoom; mouse wheel zooms; double tap resets
-let dragging = false, lx = 0, ly = 0, yaw = 0, pitch = 0, paused = false;
+// one finger (or mouse) drags to turn it any way, all the way round; two fingers pinch to zoom; wheel zooms; double tap resets
+let dragging = false, lx = 0, ly = 0, paused = false;
+const _ax = new THREE.Vector3(), _q = new THREE.Quaternion();
+function turn(dx, dy) {                                 // trackball: about the screen axis at right angles to the drag
+  const a = Math.hypot(dx, dy);
+  if (!a) return;
+  _ax.set(dy / a, dx / a, 0);
+  user.quaternion.premultiply(_q.setFromAxisAngle(_ax, a * 0.009)).normalize();
+}
 const pts = new Map();
 let pinch0 = 0, zoom0 = 1, lastTap = 0;
 const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -220,7 +240,7 @@ canvas.addEventListener('pointerdown', e => {
   else if (pts.size === 1) {
     dragging = true; lx = e.clientX; ly = e.clientY;
     const now = performance.now();
-    if (now - lastTap < 300) { zoom = 1; yaw = 0; pitch = 0; applyZoom(); }
+    if (now - lastTap < 300) { zoom = 1; user.quaternion.identity(); applyZoom(); }
     lastTap = now;
   }
 });
@@ -229,7 +249,7 @@ canvas.addEventListener('pointermove', e => {
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pts.size >= 2) { if (pinch0 > 0) { zoom = zoom0 * dist() / pinch0; applyZoom(); } return; }
   if (!dragging) return;
-  yaw += (e.clientX - lx) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.01));
+  turn(e.clientX - lx, e.clientY - ly);
   lx = e.clientX; ly = e.clientY;
 });
 const up = e => {
@@ -247,7 +267,7 @@ let last = performance.now(), angle = 0;
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
-  spin.rotation.set(pitch, angle + yaw, 0, 'XYZ');
+  spin.rotation.set(0, angle, 0);
   spin.position.y = Math.sin(now / 1400) * radius * 0.03;     // a slight float
   renderer.render(scene, camera);
 });

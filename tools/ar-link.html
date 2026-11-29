@@ -24,6 +24,9 @@
   .bot a,.bot button{padding:10px 13px;border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);
     font:600 13.5px/1 inherit;text-decoration:none;cursor:pointer}
   .bot button.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent}
+  .bot [hidden]{display:none}
+  .xrhint{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 16px);text-align:center;font-size:14px;padding:8px;border-radius:12px;background:rgba(0,0,0,.5)}
+  .xrhint[hidden]{display:none}
   #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);text-align:center;font-size:14px;opacity:.9;pointer-events:none}
   #msg button{pointer-events:auto;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:#1a73e8;color:#fff;font:600 14px inherit}
   .legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);padding:8px 8px 6px;border-radius:10px;background:rgba(0,0,0,.5);
@@ -44,13 +47,15 @@
 <div class="chain">① MSI GE65 Raider：GeoTrust 合成 GPS／北斗基頻訊號<br><i>↓ USB 3.0</i><br>② USRP B210：升頻到 L1 / B1 射頻<br><i>↓ SMA 同軸線（TX/RX A）</i><br>③ Yagi-Uda：定向發射，主波束朝尖端</div>
 <div class="legend"><b>Realized Gain</b><div class="s"><div class="bar"></div><div class="t"><span>12.5</span><span>10.0</span><span>7.5</span><span>5.0</span><span>2.5</span><span>0.0</span><span>-2.5</span><span>-5.0</span><span>-7.5</span><span>-10.0</span></div></div><small>dBi · 峰值 10.02 dBi<br>依 HFSS 2024 R2 模擬結果圖重建</small></div>
 <div id="msg">正在開啟相機…</div>
-<div class="bot"><button id="reset" type="button">重設視角</button><button id="pause" type="button">暫停旋轉</button>
+<div id="xrhint" class="xrhint" hidden>對著桌面慢慢移動手機，看到白色圓圈後點一下，把整組設備放上去（實際尺寸）<br><button id="xrexit" type="button" style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#fff;color:#111;font:600 13px inherit">結束 AR</button></div>
+<div class="bot"><button id="ar" class="on" type="button" hidden>放到桌上（實際尺寸 AR）</button><button id="reset" type="button">重設視角</button><button id="pause" type="button">暫停旋轉</button>
 <button id="pat" class="on" type="button">輻射場型</button><button id="cov" class="on" type="button">覆蓋範圍</button><a href="__PREFIX__devices/">設備總覽</a></div>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 
 const B210 = '__B210__', YAGI = '__YAGI__', LOGO = '__LOGO__', GE65 = '__GE65__';
 const B210_YAW = 18 * Math.PI / 180;    // the B210 turned a little on the table, not squared up
@@ -135,7 +140,7 @@ laptop.position.set(-0.17, 0, -0.075);
   ['#ff2a55', '#ffb000', '#4dff6a', '#22d3ff', '#6a5cff', '#ff3df0', '#ff2a55'].forEach((c, n, a) => lg.addColorStop(n / (a.length - 1), c));
   lx.fillStyle = lg; lx.fillRect(0, 0, 512, 8);
   const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
-  const bar = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.86, 0.0022), new THREE.MeshBasicMaterial({ map: lt, toneMapped: false }));
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(LAP.w * 0.86, 0.0022), new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 1, roughness: 0.4 }));
   bar.position.set(0, 0.0045, LAP.d / 2 + 0.0004); laptop.add(bar);
   // ports on the right side (USB-A Gen2 where the cable to the B210 goes in, USB-A, USB-C, SD) and rear exhaust grilles
   const dark = mat(0x050506, 0, 0.8);
@@ -174,7 +179,7 @@ laptop.position.set(-0.17, 0, -0.075);
   };
   paint(null);
   const logo = new Image(); logo.onload = () => paint(logo); logo.src = LOGO;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1, roughness: 0.15 }));
   screen.rotation.set(Math.PI / 2, 0, 0); screen.position.set(0, -0.0004, LD - 0.0075 - sh / 2); lid.add(screen);
   // the active area's thin black border, and the chin under the panel: dark grey with the msi wordmark (as on MSI's
   // front photo), the panel sitting 7.5 mm below the lid's top edge
@@ -205,7 +210,7 @@ const lapPort = new THREE.Vector3(laptop.position.x + LAP.port[0] + 0.001, LAP.p
 // ---- load the B210 and the Yagi, then lay out, cable and frame
 const loader = new GLTFLoader();
 const load = url => new Promise((ok, no) => loader.load(url, g => ok(g.scene), undefined, no));
-let pattern = null, beam = null, foot = 0.35, height = 0.35;
+let pattern = null, beam = null, foot = 0.35, height = 0.35, tableCentre = null, rigCentreY = 0;
 Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
   // a model's box in its own frame (its meshes' geometry under their local transforms)
   const modelBox = (root, re) => {
@@ -325,6 +330,7 @@ Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
   });
   const c = all.getCenter(new THREE.Vector3());
   rig.position.set(-c.x, -c.y, -c.z);
+  tableCentre = new THREE.Vector3(-c.x, 0, -c.z); rigCentreY = c.y;
   // what has to fit: the footprint's radius about the turning axis (across the screen) and the height (up it)
   foot = Math.hypot((all.max.x - all.min.x) / 2, (all.max.z - all.min.z) / 2);
   height = all.max.y - all.min.y;
@@ -392,6 +398,7 @@ function label(text, at) {
 let baseD = REAL_D, zoom = 1;
 const ZMIN = 0.35, ZMAX = 6;
 function fit() {
+  if (xr && xr.on) return;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -456,11 +463,89 @@ toggle('pat', () => pattern, v => { document.querySelector('.legend').hidden = !
 toggle('cov', () => beam);
 
 let last = performance.now();
-renderer.setAnimationLoop(now => {
+renderer.setAnimationLoop((now, frame) => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
-  spin.rotation.y = angle;
+  if (xr.on) {
+    if (frame && xr.hit) {
+      const hits = frame.getHitTestResults(xr.hit);
+      reticle.visible = hits.length > 0;
+      if (hits.length) reticle.matrix.fromArray(hits[0].getPose(renderer.xr.getReferenceSpace()).transform.matrix);
+    }
+  } else {
+    if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
+    spin.rotation.y = angle;
+  }
   renderer.render(scene, camera);
 });
+
+// ======== true AR, the set-up standing on the real table at 1:1 ========
+// Android / Chrome: WebXR in this page (surface hit test, tap to place; shadows fall on the real table).
+// iPhone / iPad: the set-up converted to USDZ here and opened in AR Quick Look (scaling locked to 1:1).
+const xr = { on: false, hit: null, placed: false, session: null };
+const arRoot = new THREE.Group(); scene.add(arRoot);
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.065, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+const arBtn = document.getElementById('ar'), hint = document.getElementById('xrhint');
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+(async () => {
+  if (isIOS) arBtn.hidden = false;
+  else if (navigator.xr && await navigator.xr.isSessionSupported('immersive-ar').catch(() => false)) arBtn.hidden = false;
+})();
+arBtn.onclick = () => (isIOS ? quickLook() : startXR());
+
+async function startXR() {
+  if (!tableCentre) return;
+  const session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: document.body } });
+  xr.session = session; xr.on = true; xr.placed = false;
+  document.body.classList.add('in-xr');
+  for (const q of ['.top', '.chain', '.scale', '.bot', '#msg', 'video']) { const e = document.querySelector(q); if (e) e.style.visibility = 'hidden'; }
+  hint.hidden = false;
+  renderer.xr.enabled = true;
+  renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  const viewer = await session.requestReferenceSpace('viewer');
+  xr.hit = await session.requestHitTestSource({ space: viewer });
+  arRoot.add(rig); rig.position.copy(tableCentre); rig.rotation.set(0, 0, 0); arRoot.visible = false;
+  session.addEventListener('select', () => {
+    if (!reticle.visible) return;
+    const pos = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
+    const cam = renderer.xr.getCamera(); const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+    arRoot.position.copy(pos);
+    arRoot.rotation.set(0, Math.atan2(cp.x - pos.x, cp.z - pos.z), 0);     // the laptop facing the person
+    arRoot.visible = true; xr.placed = true; reticle.visible = false;
+    hint.firstChild.textContent = '已放上桌面（實際尺寸）。走近、繞著看；再點一下可以換位置 ';
+  });
+  session.addEventListener('end', endXR);
+}
+function endXR() {
+  xr.on = false; xr.hit = null; xr.session = null; xr.placed = false;
+  renderer.xr.enabled = false;
+  spin.add(rig); rig.position.copy(tableCentre); rig.position.y = -rigCentreY;
+  reticle.visible = false; hint.hidden = true;
+  for (const q of ['.top', '.chain', '.scale', '.bot', '#msg', 'video']) { const e = document.querySelector(q); if (e) e.style.visibility = ''; }
+  fit();
+}
+document.getElementById('xrexit').onclick = () => xr.session && xr.session.end();
+
+async function quickLook() {
+  if (!tableCentre) return;
+  arBtn.textContent = '準備 AR 中…';
+  // the equipment and cables only (Quick Look has no custom shaders): hide the shadow catcher, pattern, beam, labels
+  const hide = [ground, pattern, beam].filter(Boolean);
+  hide.forEach(o => (o.visible = false));
+  const holder = new THREE.Group(); scene.add(holder);
+  const parent = rig.parent, keep = rig.position.clone();
+  holder.add(rig); rig.position.copy(tableCentre); holder.updateMatrixWorld(true);
+  try {
+    const usdz = await new USDZExporter().parse(holder, { quickLookCompatible: true });
+    const url = URL.createObjectURL(new Blob([usdz], { type: 'model/vnd.usdz+zip' }));
+    const a = document.createElement('a'); a.rel = 'ar'; a.href = url + '#allowsContentScaling=0';
+    a.appendChild(document.createElement('img')); document.body.appendChild(a); a.click(); a.remove();
+  } finally {
+    parent.add(rig); rig.position.copy(keep); scene.remove(holder);
+    hide.forEach(o => (o.visible = true));
+    arBtn.textContent = '放到桌上（實際尺寸 AR）';
+  }
+}
 </script>
 </body></html>

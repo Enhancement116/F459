@@ -7,6 +7,7 @@ not touch the site's header and footer, and wraps everything in the site's share
 navigation, 設備總覽 marked as the current page) and footer, taken from team/index.html. Model paths stay
 '../models/...', which is right from /devices/ too. Run again whenever tools/devices-3d.html changes.
 """
+import json
 import os
 import re
 
@@ -76,52 +77,115 @@ def main():
 
 SITE = 'https://enhancement-social.org/F459'
 AR_OUT = os.path.join(ROOT, 'devices', 'ar', 'index.html')
+AR_POSES = [('top', '正面朝上'), ('bottom', '背面朝上'), ('upright', '直立')]
+
+
+def _ver(path):
+    import hashlib
+    return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
 
 def write_ar_page(src, mv):
-    """devices/ar/: the page the B210 card's QR code opens on a phone. Android goes straight into Google's AR
-    viewer (Scene Viewer) at true size; iPhone / iPad get one big button into AR Quick Look (iOS asks for a tap)."""
-    glb = re.search(r'src="\.\./(models/usrp-b210\.glb[^"]*)"', src).group(1)
+    """devices/ar/: the page the B210 card's QR code opens on a phone. It goes straight into AR at true size:
+    Android into Google's Scene Viewer, iPhone / iPad into AR Quick Look (a static .usdz, so no tap is needed).
+    The AR files (tools/build_ar.py) are re-centred: the board's middle over the origin, its lowest point on the
+    floor, so it lands under the phone's aiming point and rests on the table. Back on the page: a 3D view that stays
+    centred on the board (no panning), turns to any angle, and buttons for the three AR poses."""
     mv = mv.replace('../', '../../')
-    file_url = f'{SITE}/{glb}'
-    page = f'''<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    files = {}
+    for pose, _ in AR_POSES:
+        g = os.path.join(ROOT, 'models', 'ar', f'b210-{pose}.glb')
+        u = os.path.join(ROOT, 'models', 'ar', f'b210-{pose}.usdz')
+        files[pose] = (f'models/ar/b210-{pose}.glb?v={_ver(g)}', f'models/ar/b210-{pose}.usdz?v={_ver(u)}')
+    js_files = json.dumps({k: {'glb': f'{SITE}/{g}', 'usdz': f'../../{u}'} for k, (g, u) in files.items()})
+    pose_btns = ''.join(f'<a class="pose" data-pose="{k}" href="#"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'
+                        f'AR：{label}</a>' for k, label in AR_POSES)
+    top_glb, top_usdz = files['top']
+    page = f"""<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>USRP B210 · AR | GeoTrust - F459</title><meta name="robots" content="noindex">
 <link rel="icon" href="../../favicon.ico?v=logo2" sizes="any">
 {mv}
 <style>
   html,body{{margin:0;height:100%;background:#0b1220;color:#e8eef7;font:15px/1.5 "Noto Sans TC",system-ui,sans-serif}}
-  .wrap{{display:flex;flex-direction:column;height:100%}}
-  header{{padding:14px 18px 6px}} h1{{margin:0;font-size:20px}} header p{{margin:4px 0 0;color:#9fb0c8;font-size:13px}}
-  model-viewer{{flex:1;width:100%;background:radial-gradient(#26334a,#0b1220 70%)}}
-  .go{{box-sizing:border-box;display:block;margin:12px 18px;padding:14px;border:0;border-radius:12px;background:#1a73e8;color:#fff;font:700 17px/1.2 inherit;width:calc(100% - 36px)}}
-  .go[hidden]{{display:none}}
-  footer{{padding:0 18px 16px;color:#9fb0c8;font-size:12px}} footer a{{color:#7fd1c7}}
+  .wrap{{display:flex;flex-direction:column;height:100%;height:100dvh}}
+  header{{padding:12px 16px 4px}} h1{{margin:0;font-size:19px}} header p{{margin:3px 0 0;color:#9fb0c8;font-size:12.5px}}
+  model-viewer{{flex:1;width:100%;min-height:0;background:radial-gradient(#26334a,#0b1220 70%);--poster-color:transparent}}
+  .bar{{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}}
+  .bar button,.pose{{flex:1 1 auto;min-width:64px;padding:10px 8px;border:1px solid #33415c;border-radius:10px;background:#152036;color:#e8eef7;
+    font:600 14px/1.2 inherit;text-align:center;text-decoration:none;cursor:pointer}}
+  .bar button:active,.pose:active{{background:#22314f}}
+  .pose{{background:#1a73e8;border-color:#1a73e8;color:#fff}} .pose img{{display:none}}
+  .poses[hidden],#noar[hidden]{{display:none}}
+  #noar{{margin:0 16px 8px;padding:10px;border-radius:10px;background:#33415c;font-size:13px;text-align:center}}
+  footer{{padding:2px 16px 14px;color:#9fb0c8;font-size:12px}} footer a{{color:#7fd1c7}}
 </style></head><body><div class="wrap">
-<header><h1>USRP B210 · AR</h1><p>100 × 154.7 mm，依實驗室這塊板子的照片 1:1 還原；放進 AR 是實際大小。</p></header>
-<model-viewer id="mv" src="../../{glb}" alt="USRP B210 電路板 3D 模型" camera-controls auto-rotate
-  camera-orbit="45deg 55deg auto" ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor">
-  <button slot="ar-button" class="go" type="button">開啟 AR，擺到桌上（實際尺寸）</button>
-</model-viewer>
-<p id="noar" class="go" style="background:#33415c;text-align:center" hidden>這個瀏覽器不支援 AR，可以直接旋轉上方的 3D 模型。</p>
-<footer>Android 會自動開啟 Google 的 AR 檢視；iPhone／iPad 請點上方按鈕。<a href="../">回設備總覽</a></footer>
+<header><h1>USRP B210 · AR</h1><p>依實驗室這塊板子的照片 1:1 還原（板 100 × 154.7 mm，含接頭 176.9 mm）。AR 裡是實際大小，平放在桌面上、由接頭著地。</p></header>
+<model-viewer id="mv" src="../../{top_glb}" ios-src="../../{top_usdz}" alt="USRP B210 電路板 3D 模型"
+  camera-controls disable-pan touch-action="none" interaction-prompt="none"
+  camera-target="0m 0.0085m 0m" camera-orbit="35deg 55deg 0.32m" field-of-view="30deg"
+  min-camera-orbit="-Infinity 0deg 0.14m" max-camera-orbit="Infinity 180deg 0.7m"
+  shadow-intensity="1" shadow-softness="0.6" exposure="1.05" environment-image="neutral"
+  ar ar-modes="scene-viewer quick-look webxr" ar-scale="fixed" ar-placement="floor"></model-viewer>
+<div class="bar" aria-label="視角">
+  <button type="button" data-orbit="35deg 55deg 0.32m">斜看</button>
+  <button type="button" data-orbit="0deg 0.01deg 0.30m">俯視</button>
+  <button type="button" data-orbit="0deg 88deg 0.30m">平視</button>
+  <button type="button" data-orbit="0deg 179.99deg 0.30m">底面</button>
+  <button type="button" data-turn="-45">↺ 45°</button>
+  <button type="button" data-turn="45">45° ↻</button>
+</div>
+<div class="bar poses" hidden>{pose_btns}</div>
+<p id="noar" hidden>這個瀏覽器不支援 AR；上方的 3D 模型可以拖曳轉到任何角度、雙指縮放。</p>
+<footer>掃描 QR code 會直接開啟 AR；從 AR 回來後可以換另一個擺放方式再看。<a href="../">回設備總覽</a></footer>
 </div>
 <script>
-  // Android: straight into Scene Viewer at true size (once per visit, so Back from AR lands here, not in a loop)
-  const fileUrl = {file_url!r};
-  if (/Android/i.test(navigator.userAgent) && !sessionStorage.getItem('b210-ar')) {{
-    sessionStorage.setItem('b210-ar', '1');
-    const back = location.href.split('#')[0] + '#noauto';
-    location.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(fileUrl)
-      + '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent('USRP B210')
+  const FILES = {js_files};
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const back = location.href.split('#')[0] + '#noauto';
+  function androidUrl(pose) {{
+    return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(FILES[pose].glb)
+      + '&mode=ar_preferred&resizable=false&enable_vertical_placement=' + (pose === 'upright')
+      + '&title=' + encodeURIComponent('USRP B210')
       + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;'
       + 'S.browser_fallback_url=' + encodeURIComponent(back) + ';end;';
   }}
+  const iosUrl = pose => FILES[pose].usdz + '#allowsContentScaling=0';
+
+  // straight into AR when the page is opened (once per visit: coming back from AR lands on this page, not in a loop)
+  if ((ios || android) && location.hash !== '#noauto' && !sessionStorage.getItem('b210-ar')) {{
+    sessionStorage.setItem('b210-ar', '1');
+    location.href = ios ? iosUrl('top') : androidUrl('top');
+  }}
+
+  // the three AR poses: plain AR links (rel="ar" is how Safari hands a .usdz to Quick Look)
+  const poses = document.querySelector('.poses');
+  if (ios || android) {{
+    poses.hidden = false;
+    for (const a of poses.querySelectorAll('a')) {{
+      const pose = a.dataset.pose;
+      if (ios) {{ a.rel = 'ar'; a.href = iosUrl(pose); }} else a.href = androidUrl(pose);
+    }}
+  }}
+
+  // the 3D view: always centred on the board, any angle
   const mv = document.getElementById('mv');
-  mv.addEventListener('load', () => {{ if (!mv.canActivateAR) document.getElementById('noar').hidden = false; }});
+  mv.addEventListener('load', () => {{ if (!ios && !android && !mv.canActivateAR) document.getElementById('noar').hidden = false; }});
+  for (const b of document.querySelectorAll('.bar button')) {{
+    b.addEventListener('click', () => {{
+      if (b.dataset.orbit) mv.cameraOrbit = b.dataset.orbit;
+      else {{
+        const o = mv.getCameraOrbit();
+        mv.cameraOrbit = `${{o.theta * 180 / Math.PI + Number(b.dataset.turn)}}deg ${{o.phi * 180 / Math.PI}}deg ${{o.radius}}m`;
+      }}
+      mv.cameraTarget = '0m 0.0085m 0m';
+    }});
+  }}
 </script>
 </body></html>
-'''
+"""
     os.makedirs(os.path.dirname(AR_OUT), exist_ok=True)
     open(AR_OUT, 'w', encoding='utf-8').write(page)
     print(os.path.relpath(AR_OUT, ROOT))

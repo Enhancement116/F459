@@ -47,6 +47,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const B210 = '../../../models/usrp-b210.glb?v=5dc2680e', YAGI = '../../../models/yagi-printed.glb?v=84698f10', LOGO = '../../../logo.png?v=18720d68';
 const B210_YAW = 18 * Math.PI / 180;    // the B210 turned a little on the table, not squared up
@@ -184,7 +185,29 @@ Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
   // connector points in each model's own frame, then into the rig
   const toRig = (root, v) => rig.worldToLocal(v.clone().applyMatrix4(root.matrixWorld));
   const ub = modelBox(b210, /^USB/), rb = modelBox(b210, /^RF[ _]A[ _]TX\/?RX[ _]socket/);   // TX/RX A, the rightmost of the four RF jacks seen from the front; three.js drops the '/' from part names
-  const usbIn = toRig(b210, new THREE.Vector3((ub.min.x + ub.max.x) / 2, (ub.min.y + ub.max.y) / 2, ub.min.z));   // the socket's mouth (rear edge)
+  // the B210's USB 3.0 Type-B receptacle (J701, rear edge, opening toward -Z): a USB 3.0 Type-B plug in it, built in
+  // the board's own frame from the receptacle's opening (8.4 x 10.2 mm: the 2.0 section below, the narrower 3.0 one above)
+  const op = modelBox(b210, /^USB[ _]opening[ _]walls/), face = modelBox(b210, /^USB[ _]shell$/);
+  const cx = (op.min.x + op.max.x) / 2, y0 = op.min.y + 0.00012, y1 = op.max.y - 0.00012;
+  const w = op.max.x - op.min.x - 0.00024, hLow = (y1 - y0) * 0.69, w3 = w * 0.62, ch = 0.0011;
+  const outline = new THREE.Shape();
+  outline.moveTo(cx - w / 2, y0); outline.lineTo(cx + w / 2, y0);
+  outline.lineTo(cx + w / 2, y0 + hLow - ch); outline.lineTo(cx + w / 2 - ch, y0 + hLow);       // the Type-B chamfers
+  outline.lineTo(cx + w3 / 2, y0 + hLow); outline.lineTo(cx + w3 / 2, y1);                      // the USB 3.0 section on top
+  outline.lineTo(cx - w3 / 2, y1); outline.lineTo(cx - w3 / 2, y0 + hLow);
+  outline.lineTo(cx - w / 2 + ch, y0 + hLow); outline.lineTo(cx - w / 2, y0 + hLow - ch); outline.closePath();
+  const zIn = op.min.z + 0.0085, zOut = face.min.z - 0.0022;                                     // 8.5 mm in, 2.2 mm of steel showing
+  const shellG = new THREE.ExtrudeGeometry(outline, { depth: zIn - zOut, bevelEnabled: false });
+  shellG.translate(0, 0, zOut);
+  const shellM = new THREE.Mesh(shellG, mat(0xc9ccd1, 1.0, 0.3)); b210.add(shellM);
+  const oy = (y0 + y1) / 2, oLen = 0.019;
+  const mould = new THREE.Mesh(new RoundedBoxGeometry(0.0128, 0.0142, oLen, 3, 0.0019), mat(0x18191b, 0.05, 0.55));
+  mould.position.set(cx, oy, zOut - oLen / 2); b210.add(mould);
+  const strain = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0042, 0.012, 20), mat(0x18191b, 0.05, 0.6));
+  strain.rotation.x = Math.PI / 2; strain.position.set(cx, oy, zOut - oLen - 0.006); b210.add(strain);
+  shadowed(b210);
+  scene.updateMatrixWorld(true);
+  const usbIn = toRig(b210, new THREE.Vector3(cx, oy, zOut - oLen - 0.012));                   // where the cable leaves the plug
   const rfC = toRig(b210, rb.getCenter(new THREE.Vector3()));
   const rigQ = () => rig.getWorldQuaternion(new THREE.Quaternion()).invert();
   const dirIn = (root, v) => v.clone().transformDirection(root.matrixWorld).applyQuaternion(rigQ()).normalize();
@@ -226,19 +249,17 @@ Promise.all([load(B210), load(YAGI)]).then(([b210, yagi]) => {
   };
   // USB 3.0: laptop side port -> along the table -> into the B210's USB 3.0 socket (its rear edge, facing -X)
   const usbStart = lapPort.clone().add(new THREE.Vector3(0.019, 0, 0));
-  const usbEnd = usbIn.clone().addScaledVector(usbDir, 0.022);
+  const usbEnd = usbIn.clone();
   cable(usbStart, new THREE.Vector3(1, 0, 0), usbEnd, usbDir, 0.0024, 0x1d1e21, 0.45);
   const plug = (at, dir, len, w, h, color) => {                       // a moulded plug body along dir
     const g = new THREE.Mesh(new THREE.BoxGeometry(len, h, w), mat(color, 0.1, 0.5));
     g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize()); g.castShadow = true; rig.add(g);
   };
   plug(lapPort.clone().add(new THREE.Vector3(0.009, 0, 0)), new THREE.Vector3(1, 0, 0), 0.02, 0.013, 0.007, 0x1d1e21);
-  plug(usbIn.clone().addScaledVector(usbDir, 0.011), usbDir, 0.022, 0.014, 0.008, 0x1d1e21);
   // SMA coax (RG-316 class): B210 TX/RX A -> out to the right -> along the table -> up into the Yagi's end-launch SMA
   const rfOut = rfC.clone().addScaledVector(rfDir, 0.023);                 // the back of the SMA plug's boot
   const yIn = ySma.clone().addScaledVector(yDir, 0.0235);
   cable(rfOut, rfDir, yIn, yDir, 0.0016, 0x16120f, 0.45);
-  window.__link = { rfC, rfDir, ySma, yDir, usbIn, usbDir };
   const smaPlug = (at, dir) => {
     const g = new THREE.Group(); g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
     const gold = mat(0xd4a64a, 1.0, 0.25);

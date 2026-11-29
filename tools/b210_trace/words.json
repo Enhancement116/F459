@@ -1,0 +1,289 @@
+{
+ "_note": "Silkscreen words re-set as crisp type. Keys are ids in words_raw.json. dir: h = horizontal, up = vertical reading bottom to top, down = vertical reading top to bottom (with the RF edge at the top). guess: true where the photo is too blurred to read and the text is a plausible designator for the part beside it.",
+ "1": {
+  "text": "J600",
+  "dir": "h"
+ },
+ "6": {
+  "text": "C851",
+  "dir": "h"
+ },
+ "7": {
+  "text": "C852",
+  "dir": "h"
+ },
+ "12": {
+  "text": "C850",
+  "dir": "h"
+ },
+ "13": {
+  "text": "R812",
+  "dir": "h",
+  "guess": true
+ },
+ "19": {
+  "text": "L801",
+  "dir": "h"
+ },
+ "23": {
+  "text": "U801",
+  "dir": "h"
+ },
+ "27": {
+  "text": "L807",
+  "dir": "h"
+ },
+ "37": {
+  "text": "X900",
+  "dir": "h"
+ },
+ "41": {
+  "text": "14",
+  "dir": "h"
+ },
+ "45": {
+  "text": "J603",
+  "dir": "h"
+ },
+ "49": {
+  "text": "U5",
+  "dir": "h",
+  "guess": true
+ },
+ "55": {
+  "text": "C682",
+  "dir": "h"
+ },
+ "56": {
+  "text": "L607",
+  "dir": "h"
+ },
+ "73": {
+  "text": "C673",
+  "dir": "h"
+ },
+ "75": {
+  "text": "C674",
+  "dir": "h"
+ },
+ "78": {
+  "text": "R100  R102  C104",
+  "dir": "h"
+ },
+ "81": {
+  "text": "LED100",
+  "dir": "h"
+ },
+ "84": {
+  "text": "D100",
+  "dir": "h"
+ },
+ "88": {
+  "text": "R126",
+  "dir": "h"
+ },
+ "91": {
+  "text": "R128",
+  "dir": "h"
+ },
+ "92": {
+  "text": "C30",
+  "dir": "h",
+  "guess": true
+ },
+ "93": {
+  "text": "J726",
+  "dir": "h"
+ },
+ "96": {
+  "text": "R129  C100",
+  "dir": "h"
+ },
+ "108": {
+  "text": "J505",
+  "dir": "h"
+ },
+ "113": {
+  "text": "U700",
+  "dir": "down",
+  "guess": true
+ },
+ "114": {
+  "text": "R900",
+  "dir": "down",
+  "guess": true
+ },
+ "119": {
+  "text": "C905",
+  "dir": "down",
+  "guess": true
+ },
+ "120": {
+  "text": "C901",
+  "dir": "down",
+  "guess": true
+ },
+ "121": {
+  "text": "C902",
+  "dir": "down"
+ },
+ "122": {
+  "text": "C601",
+  "dir": "down"
+ },
+ "124": {
+  "text": "C904",
+  "dir": "down"
+ },
+ "125": {
+  "text": "C111",
+  "dir": "down"
+ },
+ "126": {
+  "text": "C117",
+  "dir": "down"
+ },
+ "138": {
+  "text": "C900",
+  "dir": "down"
+ },
+ "145": {
+  "text": "C605",
+  "dir": "down"
+ },
+ "146": {
+  "text": "C606",
+  "dir": "down"
+ },
+ "154": {
+  "text": "C680",
+  "dir": "down"
+ },
+ "159": {
+  "text": "C690",
+  "dir": "down"
+ },
+ "160": {
+  "text": "C6002",
+  "dir": "down",
+  "guess": true
+ },
+ "162": {
+  "text": "C6003",
+  "dir": "down",
+  "guess": true
+ },
+ "_erase_note": "ids whose traced silk is a glint, a character fragment or a port name already set elsewhere: erased, nothing drawn",
+ "_erase": [
+  0,
+  2,
+  3,
+  4,
+  5,
+  8,
+  9,
+  10,
+  11,
+  14,
+  15,
+  16,
+  17,
+  18,
+  20,
+  21,
+  22,
+  24,
+  25,
+  26,
+  30,
+  31,
+  32,
+  35,
+  36,
+  38,
+  39,
+  40,
+  42,
+  43,
+  44,
+  46,
+  47,
+  48,
+  50,
+  51,
+  52,
+  53,
+  54,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  71,
+  72,
+  74,
+  76,
+  77,
+  79,
+  80,
+  82,
+  83,
+  85,
+  86,
+  87,
+  89,
+  90,
+  94,
+  95,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  109,
+  110,
+  111,
+  112,
+  115,
+  116,
+  117,
+  118,
+  123,
+  127,
+  128,
+  129,
+  130,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  139,
+  140,
+  144,
+  147,
+  148,
+  150,
+  151,
+  152,
+  153,
+  156,
+  157,
+  158,
+  163,
+  164
+ ]
+}

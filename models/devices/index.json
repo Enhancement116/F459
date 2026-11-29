@@ -1,0 +1,192 @@
+{
+ "iphone-17": {
+  "name": "iPhone 17",
+  "kind": "phone",
+  "dims": "149.6 × 71.5 × 7.95 mm"
+ },
+ "iphone-16-pro": {
+  "name": "iPhone 16 Pro",
+  "kind": "phone",
+  "dims": "149.6 × 71.5 × 8.25 mm"
+ },
+ "iphone-14": {
+  "name": "iPhone 14",
+  "kind": "phone",
+  "dims": "146.7 × 71.5 × 7.8 mm"
+ },
+ "iphone-14-pro": {
+  "name": "iPhone 14 Pro",
+  "kind": "phone",
+  "dims": "147.5 × 71.5 × 7.85 mm"
+ },
+ "vivo-v2027": {
+  "name": "Vivo V2027",
+  "kind": "phone",
+  "dims": "164.41 × 76.32 × 8.41 mm"
+ },
+ "vivo-1915": {
+  "name": "Vivo 1915",
+  "kind": "phone",
+  "dims": "162.15 × 76.47 × 8.89 mm"
+ },
+ "vivo-x90-pro-plus": {
+  "name": "Vivo X90 Pro+ (中國版)",
+  "kind": "phone",
+  "dims": "164.35 × 75.29 × 9.7 mm"
+ },
+ "xiaomi-11t": {
+  "name": "Xiaomi 11T",
+  "kind": "phone",
+  "dims": "164.1 × 76.9 × 8.8 mm"
+ },
+ "redmi-note-10-pro": {
+  "name": "Redmi Note 10 Pro",
+  "kind": "phone",
+  "dims": "164.0 × 76.5 × 8.1 mm"
+ },
+ "redmi-note-11": {
+  "name": "Redmi Note 11",
+  "kind": "phone",
+  "dims": "159.87 × 73.87 × 8.09 mm"
+ },
+ "redmi-note-10-5g": {
+  "name": "Redmi Note 10 5G",
+  "kind": "phone",
+  "dims": "161.81 × 75.34 × 8.92 mm"
+ },
+ "poco-m3": {
+  "name": "Poco M3",
+  "kind": "phone",
+  "dims": "162.3 × 77.3 × 9.6 mm"
+ },
+ "pixel-7a": {
+  "name": "Google Pixel 7a",
+  "kind": "phone",
+  "dims": "152.0 × 72.9 × 9.0 mm"
+ },
+ "xiaomi-12t": {
+  "name": "Xiaomi 12T",
+  "kind": "phone",
+  "dims": "163.1 × 75.9 × 8.6 mm"
+ },
+ "xiaomi-13t": {
+  "name": "Xiaomi 13T",
+  "kind": "phone",
+  "dims": "162.2 × 75.7 × 8.5 mm"
+ },
+ "xiaomi-14t": {
+  "name": "Xiaomi 14T",
+  "kind": "phone",
+  "dims": "160.5 × 75.1 × 7.8 mm"
+ },
+ "xiaomi-15t": {
+  "name": "Xiaomi 15T",
+  "kind": "phone",
+  "dims": "163.2 × 78.0 × 7.5 mm"
+ },
+ "redmi-note-12": {
+  "name": "Redmi Note 12",
+  "kind": "phone",
+  "dims": "165.66 × 76.21 × 7.85 mm"
+ },
+ "redmi-note-13": {
+  "name": "Redmi Note 13",
+  "kind": "phone",
+  "dims": "162.24 × 75.55 × 7.97 mm"
+ },
+ "redmi-note-14": {
+  "name": "Redmi Note 14",
+  "kind": "phone",
+  "dims": "163.25 × 76.55 × 8.16 mm"
+ },
+ "poco-m4": {
+  "name": "Poco M4",
+  "kind": "phone",
+  "dims": "164.0 × 76.1 × 8.9 mm"
+ },
+ "poco-m5": {
+  "name": "Poco M5",
+  "kind": "phone",
+  "dims": "164.0 × 76.1 × 8.9 mm"
+ },
+ "poco-m6": {
+  "name": "Poco M6",
+  "kind": "phone",
+  "dims": "168.6 × 76.3 × 8.3 mm"
+ },
+ "poco-m7": {
+  "name": "Poco M7",
+  "kind": "phone",
+  "dims": "169.48 × 80.45 × 8.4 mm"
+ },
+ "vivo-x100-pro": {
+  "name": "vivo X100 Pro",
+  "kind": "phone",
+  "dims": "164.05 × 75.28 × 8.91 mm"
+ },
+ "vivo-x200-pro": {
+  "name": "vivo X200 Pro",
+  "kind": "phone",
+  "dims": "162.36 × 75.95 × 8.49 mm"
+ },
+ "vivo-x300-pro": {
+  "name": "vivo X300 Pro",
+  "kind": "phone",
+  "dims": "161.2 × 75.48 × 7.99 mm"
+ },
+ "pixel-6a": {
+  "name": "Google Pixel 6a",
+  "kind": "phone",
+  "dims": "152.2 × 71.8 × 8.9 mm"
+ },
+ "pixel-9a": {
+  "name": "Google Pixel 9a",
+  "kind": "phone",
+  "dims": "154.7 × 73.3 × 8.9 mm"
+ },
+ "pixel-8a": {
+  "name": "Google Pixel 8a",
+  "kind": "phone",
+  "dims": "152.1 × 72.7 × 8.9 mm"
+ },
+ "pixel-10-pro-xl": {
+  "name": "Google Pixel 10 Pro XL",
+  "kind": "phone",
+  "dims": "162.8 × 76.6 × 8.5 mm"
+ },
+ "samsung-s23-ultra": {
+  "name": "Samsung S23 Ultra",
+  "kind": "phone",
+  "dims": "163.4 × 78.1 × 8.9 mm"
+ },
+ "dji-air-3s": {
+  "name": "DJI Air 3S",
+  "kind": "drone",
+  "dims": "214.19 × 100.63 × 89.17 mm（折疊）／ 266.11 × 325.47 × 106.00 mm（展開）"
+ },
+ "dji-avata-2": {
+  "name": "DJI Avata 2",
+  "kind": "drone",
+  "dims": "185 × 212 × 64 mm"
+ },
+ "dji-neo": {
+  "name": "DJI Neo",
+  "kind": "drone",
+  "dims": "130 × 157 × 48.5 mm"
+ },
+ "parrot-anafi": {
+  "name": "Parrot Anafi",
+  "kind": "drone",
+  "dims": "175 × 240 × 65 mm（展開）"
+ },
+ "airpods-pro-2": {
+  "name": "AirPods Pro 2",
+  "kind": "accessory",
+  "dims": "充電盒 45.2 × 60.6 × 21.7 mm"
+ },
+ "airtag-2": {
+  "name": "AirTag 2",
+  "kind": "accessory",
+  "dims": "Ø 31.9 × 8.0 mm"
+ }
+}

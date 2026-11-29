@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><script>try{if(localStorage.getItem('f459-language')==='en')document.documentElement.classList.add('lang-wait')}catch(e){}</script><style>.lang-wait body{visibility:hidden;animation:lang-show 0s 1.5s forwards}@keyframes lang-show{to{visibility:visible}}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="F459 實驗室的研究設備：USRP B210 軟體定義無線電、自製印刷式 Yagi-Uda 天線、測試用無人機與行動終端，皆可 3D 旋轉檢視。"><title>設備總覽 | GeoTrust - F459</title><meta property="og:title" content="設備總覽 | F459"><meta property="og:description" content="F459 實驗室的研究設備：USRP B210 軟體定義無線電、自製印刷式 Yagi-Uda 天線、測試用無人機與行動終端，皆可 3D 旋轉檢視。"><link rel="canonical" href="https://enhancement-social.org/F459/devices/"><link rel="icon" href="../favicon.ico?v=logo2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta property="og:image" content="https://enhancement-social.org/F459/og-image.png"><meta property="og:url" content="https://enhancement-social.org/F459/devices/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap"><link rel="stylesheet" href="../site-226392f4.css?v=compact1"><link rel="stylesheet" href="../fixes.css?v=6"><link rel="stylesheet" href="../fx.css?v=17"><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  .dv{color-scheme:dark;--ink:#e8eef6;--dim:#8a97a8;--mint:#5ef2c4}
+  .dv *{box-sizing:border-box}
+  .dv{min-height:100vh;background:radial-gradient(ellipse at 50% 0,#0d1626,#04060c 70%);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans TC",sans-serif}
+  .dv-head{padding:28px clamp(16px,5vw,64px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+  .dv-head h1{margin:0;font-size:clamp(22px,3vw,34px);letter-spacing:.02em}
+  .dv-head p{margin:6px 0 0;color:var(--dim)}
+  .dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;padding:20px clamp(16px,5vw,64px) 48px}
+  .dv-grid figure{margin:0;border:1px solid #ffffff1a;border-radius:16px;background:#ffffff06;overflow:hidden}
+  .dv model-viewer{display:block;width:100%;height:min(62vh,560px);--poster-color:transparent;background:transparent}
+  .dv-grid figcaption{padding:14px 18px 18px;border-top:1px solid #ffffff12}
+  .dv-grid figcaption b{font-size:18px}
+  .dv-grid figcaption span{display:block;color:var(--dim);font-size:14px;margin-top:4px}
+  .dv-grid figcaption code{color:var(--mint)}
+
+  /* engineering view: a CAD viewport */
+  body.eng .dv model-viewer{background:linear-gradient(#ffffff,#eef1f5)}
+  body.eng .dv-grid figure{border-color:#ffffff30}
+  .hud{position:absolute;inset:0;pointer-events:none;font:12px/1.2 "Segoe UI",Arial,sans-serif;color:#111;display:none}
+  body.eng .hud{display:block}
+  .hud .tag{position:absolute;top:10px;right:14px;text-align:right}
+  .hud .tag b{display:block;font-size:15px;letter-spacing:.01em}
+  .hud .tag span{color:#444}
+  .hud canvas.triad{position:absolute;left:8px;bottom:8px;width:84px;height:84px;pointer-events:auto;cursor:pointer;touch-action:none}
+  .hud canvas.triad:active{cursor:grabbing}
+  .hud .scale{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}
+  .hud .bar{display:flex;height:7px;border:1px solid #111}
+  .hud .bar i{flex:1;background:#fff}
+  .hud .bar i:nth-child(even){background:#111}
+  .hud .ticks{position:relative;height:14px;margin-top:3px}
+  .hud .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .hud .ticks span:last-child{transform:none;margin-left:-.5ch}
+  .ctrl{position:absolute;top:10px;left:12px;display:flex;gap:8px;align-items:center;font:12px/1.3 system-ui,"Noto Sans TC",sans-serif}
+  .ctrl button{pointer-events:auto;font:inherit;padding:5px 10px;border-radius:8px;border:1px solid #0002;background:#ffffffd9;color:#111;cursor:pointer}
+  .ctrl span{color:#555;max-width:150px}
+  body:not(.eng) .ctrl button{background:#ffffff1f;color:#e8eef6;border-color:#fff3}
+  body:not(.eng) .ctrl span{color:#9aa6b6}
+
+  /* test-device tables and their 3D galleries */
+  .tests{padding:8px clamp(16px,5vw,64px) 64px;display:grid;gap:56px}
+  .tb-h{margin:0;font-size:clamp(20px,2.4vw,28px);letter-spacing:.01em;border-left:5px solid #e3a92b;padding-left:12px}
+  .tb-h em{font-style:normal;color:#5aa8ff}
+  .tb-sub{margin:4px 0 18px 17px;color:#7fb1ff;font-size:clamp(18px,2vw,24px)}
+  .tb-sub--teal{color:#5fe0e6}
+  .tt{border-collapse:separate;border-spacing:4px;margin:0 auto 22px;font-size:15px;color:#e8eef6;width:min(100%,1080px)}
+  .tt th,.tt td{border:1.5px solid #6c7c90;padding:12px 10px;vertical-align:middle}
+  .tt th{background:#0f2238;font-weight:700;font-size:14px}
+  .tt td{background:#0a1626}
+  .tt td.c,.tt th{text-align:center}
+  .tt em{font-style:normal;color:#f5b129}
+  .tt .gap{border-left:3px solid #e8eef6}
+  .tt--light{width:min(100%,680px)}
+  .tt--light th{background:#1a2a40}
+  .tt--light td{text-align:center}
+  .tt--narrow{width:min(100%,860px)}
+  .tt--acc{margin-top:-6px}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .gal--4{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .dev{margin:0;border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;background:#ffffff06}
+  .dev model-viewer{height:250px;background:linear-gradient(#ffffff,#eef1f5)}
+  .dev figcaption{padding:10px 12px 12px;border-top:1px solid #ffffff12;display:grid;gap:2px}
+  .dev figcaption b{font-size:15px}
+  .dev figcaption span{color:#5fe0e6;font-size:13px}
+  .dev figcaption small{color:var(--dim);font-size:12px}
+  .tb-note{margin:0;color:var(--dim);font-size:13px;text-align:center}
+  .dev figcaption small.cr{font-size:11px;opacity:.8}
+  .dev figcaption small.cr a{color:inherit}
+
+  /* phone galleries: four ways to look at them */
+  .tb{min-width:0}
+  .gal.phones{min-width:0;max-width:100%}
+  .pv-sub2{margin-top:34px}
+  .gal.phones.m-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:10px}
+  .gal.phones.m-carousel .dev{flex:0 0 min(360px,82%);scroll-snap-align:start}
+  .gal.phones.m-carousel .dev model-viewer{height:460px}
+  .gal.phones.m-showcase{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .gal.phones.m-showcase .dev{cursor:pointer;transition:border-color .2s}
+  .gal.phones.m-showcase .dev:hover{border-color:#5fe0e6}
+  .gal.phones.m-showcase .dev model-viewer{height:150px;pointer-events:none}
+  .gal.phones.m-showcase .dev:not(.sel) figcaption span,.gal.phones.m-showcase .dev:not(.sel) figcaption small{display:none}
+  .gal.phones.m-showcase .dev.sel{grid-column:1/-1;order:-1;cursor:default;display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr)}
+  .gal.phones.m-showcase .dev.sel model-viewer{height:min(68vh,600px);pointer-events:auto}
+  .gal.phones.m-showcase .dev.sel figcaption{border-top:0;border-left:1px solid #ffffff12;align-content:center;padding:24px;gap:8px}
+  .gal.phones.m-showcase .dev.sel figcaption b{font-size:24px}
+  .gal.phones.m-showcase .dev.sel figcaption span{font-size:16px}
+  .gal.phones.m-showcase .dev.sel figcaption small{font-size:13px}
+  @media (max-width:720px){.gal.phones.m-showcase .dev.sel{grid-template-columns:1fr}.gal.phones.m-showcase .dev.sel figcaption{border-left:0;border-top:1px solid #ffffff12}}
+  .gal.phones.m-lineup{display:flex;overflow-x:auto;gap:0;border-radius:14px;background:linear-gradient(#ffffff,#eef1f5)}
+  .gal.phones.m-lineup .dev{flex:0 0 150px;border:0;border-radius:0;background:transparent}
+  .gal.phones.m-lineup .dev model-viewer{height:400px;background:transparent}
+  .gal.phones.m-lineup .dev figcaption{background:#0b1220;border-top:0;min-height:74px}
+  .gal.phones.m-lineup .dev figcaption small{display:none}
+
+  .gal.phones.single{grid-template-columns:1fr}
+  .brand-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .brand-bar button{font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff0d;color:#cfd8e3;cursor:pointer}
+  .brand-bar button:hover{border-color:#5fe0e6}
+  .brand-bar button[aria-pressed="true"]{background:#5fe0e6;color:#04121a;border-color:#5fe0e6;font-weight:700}
+  .gal.phones.m-lineup .yr{flex:0 0 46px;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;border-left:1px dashed #0002;background:#0b1220}
+  .gal.phones.m-lineup .yr span{writing-mode:vertical-rl;color:#5fe0e6;font-weight:700;letter-spacing:.12em;font-size:15px}
+  .gal.phones.m-lineup [hidden]{display:none}
+
+  .dv-head p code{color:var(--mint)}
+</style>
+</head><body class="eng"><a class="skip" href="#main">跳至內容 / Skip to content</a><header><a class="brand" href="../"><img class="brand-logo" src="../logo-96.png" alt="" width="36" height="36">GeoTrust<span>BY F459 LAB</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" data-zh="選單 ☰" data-en="Menu ☰">選單 ☰</button><nav id="site-nav" aria-label="Main navigation"><a href="../" data-zh="首頁" data-en="Home">首頁</a><a href="../project/" data-zh="專案總覽" data-en="Project">專案總覽</a><a href="../project/system/" data-zh="核心設計" data-en="Design">核心設計</a><a href="../project/features/" data-zh="系統功能" data-en="Features">系統功能</a><a href="../project/tech/" data-zh="技術細節" data-en="Tech details">技術細節</a><a href="../gnss/" data-zh="GNSS 訊號原理" data-en="GNSS Signals">GNSS 訊號原理</a><a href="../team/" data-zh="研究團隊" data-en="Team">研究團隊</a><a href="../test/" data-zh="測試" data-en="Test">測試</a><a href="../devices/" aria-current="page" data-zh="設備總覽" data-en="Equipment">設備總覽</a></nav><button class="lang" id="language">EN ↗</button></header><main id="main" class="dv"><div class="dv-head"><div><h1>設備總覽</h1><p>F459 實驗室研究使用的軟硬體設備與測試載具。拖曳旋轉、滾輪往游標處縮放、右鍵拖曳平移；左下角的 XYZ 座標軸可點選切換視角，再點一次看反面。</p></div></div><div class="dv-grid">
+  <figure>
+    <model-viewer src="../models/usrp-b210.glb?v=5dc2680e" alt="USRP B210 電路板 3D 模型" camera-controls interaction-prompt="none"
+      data-name="USRP B210" data-orbit="45deg 45deg auto" data-sky-height="0.32m">
+      <div class="hud"></div>
+    </model-viewer>
+    <figcaption><b>USRP B210</b><span>100 × 154.7 mm 電路板，依實驗室這塊 B210（序號 31F8029）的正反面實拍照片 1:1 還原：板面就是照片本身，零件、接頭、孔位都在照片上量測定位 · 前緣 4 個 RF SMA（TX/RX、RX2 × A/B 兩通道）· 後緣 GPS ANT、10 MHz、USB 3.0、PPS、DC 電源</span></figcaption>
+  </figure>
+  <figure>
+    <model-viewer src="../models/yagi-printed.glb?v=84698f10" alt="實驗室印刷式 Yagi-Uda 天線 3D 模型" camera-controls interaction-prompt="none"
+      data-name="印刷式 Yagi-Uda" data-orbit="-125deg 60deg auto" data-sky-height="0.6m">
+      <div class="hud"></div>
+    </model-viewer>
+    <figcaption><b>印刷式 Yagi-Uda</b><span>依實驗室這片天線的正反面實拍照片 1:1 還原：兩面板面就是照片本身 · FR4 板長 320 mm、饋入端寬 184 mm、離饋入端 137.5 mm 起收窄到尖端 72 mm · 銅箔新月形接地面＋饋線＋8 對正反面交錯的振子 · 端射 SMA 接頭</span></figcaption>
+  </figure>
+</div><section class="tests" aria-label="測試設備">
+  <div class="tb">
+    <h2 class="tb-h"><span>實測成果：</span><em>戶外</em>無人機管制展示</h2>
+    <p class="tb-sub">無人機測試型號</p>
+    <table class="tt tt--light">
+  <thead><tr><th>無人機廠牌</th><th>無人機型號</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="3">DJI</td><td>Air 3S</td></tr>
+    <tr><td>Avata 2</td></tr>
+    <tr><td>Neo</td></tr>
+    <tr><td>Parrot</td><td>Anafi</td></tr>
+  </tbody>
+</table>
+    <div class="gal gal--4"><figure class="dev"><model-viewer src="../models/devices/dji-air-3s.glb?v=262e4ed6" alt="DJI Air 3S 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-35.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" camera-orbit="35deg 62deg auto"></model-viewer><figcaption><b>DJI Air 3S</b><small>214.19 × 100.63 × 89.17 mm（折疊）／ 266.11 × 325.47 × 106.00 mm（展開，不含槳葉）</small><small class="cr">模型：DJI 官方 3D 模型（DJI Store 商品頁的 3D 檢視所用檔案，© DJI；已解壓縮、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/dji-avata-2.glb?v=ed849d69" alt="DJI Avata 2 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-35.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" camera-orbit="35deg 62deg auto"></model-viewer><figcaption><b>DJI Avata 2</b><small>185 × 212 × 64 mm</small><small class="cr">模型：DJI 官方 3D 模型（DJI 官網 Avata 2 頁面的 3D 檢視所用檔案，© DJI；已解壓縮、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/dji-neo.glb?v=f78ffe1a" alt="DJI Neo 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-35.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" camera-orbit="35deg 62deg auto"></model-viewer><figcaption><b>DJI Neo</b><small>130 × 157 × 48.5 mm</small><small class="cr">依實驗室這台 Neo 的實拍照片 1:1 建模：護罩、格網、五葉槳與機身尺寸在照片上量測，機身頂面與底面為照片本身</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/parrot-anafi.glb?v=0f009821" alt="Parrot Anafi 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-35.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" camera-orbit="35deg 62deg auto"></model-viewer><figcaption><b>Parrot Anafi</b><small>175 × 240 × 65 mm（展開）</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/819f17dba69b43098d979ede929f2f1e" target="_blank" rel="noopener">ANAFI Parrot</a> by mirz1911，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure></div>
+  </div>
+  <div class="tb">
+    <h2 class="tb-h">場景延伸性 (Scenario Extensibility)</h2>
+    <p class="tb-sub tb-sub--teal">行動終端測試型號 · 各品牌新機（點縮圖切換）</p>
+    <div class="gal phones m-showcase" data-mode="showcase"><figure class="dev"><model-viewer src="../models/devices/iphone-18-pro-max.glb?v=e0e154f9" alt="iPhone 18 Pro Max 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 18 Pro Max</b><small>163.4 × 78.0 × 8.75 mm</small><small class="cr">模型：Apple 官方 AR 模型（apple.com 產品頁「在 AR 中檢視」所用檔案，© Apple；已轉為 glTF、縮放、置中）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/samsung-s26-ultra.glb?v=bfa1acfd" alt="Samsung Galaxy S26 Ultra 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Samsung Galaxy S26 Ultra</b><small>163.6 × 78.1 × 7.9 mm</small><small class="cr">模型：Samsung 官方 3D 模型（samsung.com 產品頁 3D／AR 檢視所用檔案，© Samsung；已縮放、置中）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/pixel-10-pro-xl.glb?v=c0365947" alt="Google Pixel 10 Pro XL 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Google Pixel 10 Pro XL</b><span>Android 16</span><small>162.8 × 76.6 × 8.5 mm</small><small class="cr">正反面取自Google Store的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/xiaomi-15t.glb?v=854e8e5c" alt="Xiaomi 15T 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Xiaomi 15T</b><small>163.2 × 78.0 × 7.5 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev"><model-viewer src="../models/devices/vivo-x300-pro.glb?v=c28eac55" alt="vivo X300 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>vivo X300 Pro</b><small>161.2 × 75.48 × 7.99 mm</small><small class="cr">正反面取自vivo 官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure></div>
+    <p class="tb-sub tb-sub--teal pv-sub2">其他測試機型 · 由新到舊、同一比例並排（可依品牌篩選）</p>
+    <div class="brand-bar" role="group" aria-label="品牌"><button type="button" data-brand="all" aria-pressed="true">全部</button><button type="button" data-brand="apple" aria-pressed="false">Apple</button><button type="button" data-brand="google" aria-pressed="false">Google</button><button type="button" data-brand="samsung" aria-pressed="false">Samsung</button><button type="button" data-brand="xiaomi" aria-pressed="false">小米・Redmi・POCO</button><button type="button" data-brand="vivo" aria-pressed="false">vivo</button></div>
+    <div class="gal phones m-lineup" data-mode="lineup"><div class="yr" data-year="2025"><span>2025</span></div><figure class="dev" data-brand="apple" data-year="2025"><model-viewer src="../models/devices/iphone-17-pro-max.glb?v=fca703c6" alt="iPhone 17 Pro Max 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 17 Pro Max</b><small>163.4 × 78.0 × 8.75 mm</small><small class="cr">模型：Apple 官方 AR 模型（apple.com 產品頁「在 AR 中檢視」所用檔案，© Apple；已轉為 glTF、縮放、置中）</small></figcaption></figure><figure class="dev" data-brand="apple" data-year="2025"><model-viewer src="../models/devices/iphone-17.glb?v=33005feb" alt="iPhone 17 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 17</b><span>iOS 26.3</span><small>149.6 × 71.5 × 7.95 mm</small><small class="cr">模型：Apple 官方 AR 模型（apple.com 產品頁「在 AR 中檢視」所用檔案，© Apple；已轉為 glTF、縮放、置中）</small></figcaption></figure><figure class="dev" data-brand="google" data-year="2025"><model-viewer src="../models/devices/pixel-9a.glb?v=4d6184ea" alt="Google Pixel 9a 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Google Pixel 9a</b><small>154.7 × 73.3 × 8.9 mm</small><small class="cr">正反面取自Google Store的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="samsung" data-year="2025"><model-viewer src="../models/devices/samsung-s25-ultra.glb?v=3c70b8ae" alt="Samsung Galaxy S25 Ultra 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Samsung Galaxy S25 Ultra</b><small>162.8 × 77.6 × 8.2 mm</small><small class="cr">模型：Samsung 官方 3D 模型（samsung.com 產品頁 3D／AR 檢視所用檔案，© Samsung；已縮放、置中）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2025"><model-viewer src="../models/devices/redmi-note-14.glb?v=2a27255d" alt="Redmi Note 14 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 14</b><small>163.25 × 76.55 × 8.16 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2025"><model-viewer src="../models/devices/poco-m7.glb?v=db85d1c1" alt="Poco M7 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Poco M7</b><small>169.48 × 80.45 × 8.40 mm</small><small class="cr">正反面取自小米官網（POCO）的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2024"><span>2024</span></div><figure class="dev" data-brand="apple" data-year="2024"><model-viewer src="../models/devices/iphone-16-pro.glb?v=03cb2610" alt="iPhone 16 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 16 Pro</b><span>iOS 26.3</span><small>149.6 × 71.5 × 8.25 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/96be8c7e49fa4f949855db3e7f2e64e0" target="_blank" rel="noopener">Iphone 16 Pro</a> by tranminhluan，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="google" data-year="2024"><model-viewer src="../models/devices/pixel-8a.glb?v=e5869499" alt="Google Pixel 8a 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Google Pixel 8a</b><span>Android 16</span><small>152.1 × 72.7 × 8.9 mm</small><small class="cr">正反面取自Google Store的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="samsung" data-year="2024"><model-viewer src="../models/devices/samsung-s24-ultra.glb?v=a4b5424c" alt="Samsung Galaxy S24 Ultra 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Samsung Galaxy S24 Ultra</b><small>162.3 × 79.0 × 8.6 mm</small><small class="cr">模型：Samsung 官方 3D 模型（samsung.com 產品頁 3D／AR 檢視所用檔案，© Samsung；已縮放、置中）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2024"><model-viewer src="../models/devices/xiaomi-14t.glb?v=ebc1c556" alt="Xiaomi 14T 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Xiaomi 14T</b><small>160.5 × 75.1 × 7.8 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2024"><model-viewer src="../models/devices/redmi-note-13.glb?v=992dd405" alt="Redmi Note 13 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 13</b><small>162.24 × 75.55 × 7.97 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2024"><model-viewer src="../models/devices/poco-m6.glb?v=4b17286f" alt="Poco M6 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Poco M6</b><small>168.6 × 76.3 × 8.3 mm</small><small class="cr">正反面取自小米官網（POCO）的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="vivo" data-year="2024"><model-viewer src="../models/devices/vivo-x200-pro.glb?v=a15716a1" alt="vivo X200 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>vivo X200 Pro</b><small>162.36 × 75.95 × 8.49 mm</small><small class="cr">正反面取自vivo 官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2023"><span>2023</span></div><figure class="dev" data-brand="samsung" data-year="2023"><model-viewer src="../models/devices/samsung-s23-ultra.glb?v=c3fb98ef" alt="Samsung S23 Ultra 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Samsung S23 Ultra</b><span>Android 16</span><small>163.4 × 78.1 × 8.9 mm</small><small class="cr">模型：Samsung 官方 3D 模型（samsung.com 產品頁 3D／AR 檢視所用檔案，© Samsung；已縮放、置中）</small></figcaption></figure><figure class="dev" data-brand="google" data-year="2023"><model-viewer src="../models/devices/pixel-7a.glb?v=430029e1" alt="Google Pixel 7a 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Google Pixel 7a</b><span>Android 14</span><small>152.0 × 72.9 × 9.0 mm</small><small class="cr">依Google 官方支援頁的硬體圖解量測建模（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2023"><model-viewer src="../models/devices/xiaomi-13t.glb?v=23601603" alt="Xiaomi 13T 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Xiaomi 13T</b><small>162.2 × 75.7 × 8.5 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2023"><model-viewer src="../models/devices/redmi-note-12.glb?v=a0ec81b8" alt="Redmi Note 12 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 12</b><small>165.66 × 76.21 × 7.85 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="vivo" data-year="2023"><model-viewer src="../models/devices/vivo-x100-pro.glb?v=76eb1796" alt="vivo X100 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>vivo X100 Pro</b><small>164.05 × 75.28 × 8.91 mm</small><small class="cr">正反面取自vivo 官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2022"><span>2022</span></div><figure class="dev" data-brand="apple" data-year="2022"><model-viewer src="../models/devices/iphone-14-pro.glb?v=90e01a6b" alt="iPhone 14 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 14 Pro</b><span>iOS 17.3 · iOS 18.1</span><small>147.5 × 71.5 × 7.85 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/464cfd6b1f1e4575b58d76cf34783f43" target="_blank" rel="noopener">IPhone 14 Pro</a> by jnanbr07，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="apple" data-year="2022"><model-viewer src="../models/devices/iphone-14.glb?v=36c65379" alt="iPhone 14 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>iPhone 14</b><span>iOS 26.3 · iOS 18.1</span><small>146.7 × 71.5 × 7.80 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/188ad8e30e6d4050ac12910ad7ddca98" target="_blank" rel="noopener">Iphone 14 Blue 5G</a> by Polyman_3D，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="google" data-year="2022"><model-viewer src="../models/devices/pixel-6a.glb?v=534bc5d1" alt="Google Pixel 6a 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Google Pixel 6a</b><small>152.2 × 71.8 × 8.9 mm</small><small class="cr">依 Google 官網的規格與產品圖建模（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="vivo" data-year="2022"><model-viewer src="../models/devices/vivo-x90-pro-plus.glb?v=42d83af6" alt="Vivo X90 Pro+ (中國版) 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Vivo X90 Pro+ (中國版)</b><span>Android 15</span><small>164.35 × 75.29 × 9.7 mm</small><small class="cr">正反面取自vivo 中國官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2022"><model-viewer src="../models/devices/redmi-note-11.glb?v=5b6a106a" alt="Redmi Note 11 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 11</b><span>Android 11</span><small>159.87 × 73.87 × 8.09 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/c5ff287b263149b9a5a624664a811980" target="_blank" rel="noopener">Handphone Xiaomi Redmi Note 11 3D Model</a> by fawnswing，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2022"><model-viewer src="../models/devices/xiaomi-12t.glb?v=fc099b92" alt="Xiaomi 12T 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Xiaomi 12T</b><small>163.1 × 75.9 × 8.6 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2022"><model-viewer src="../models/devices/poco-m4.glb?v=a24393a8" alt="Poco M4 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Poco M4</b><small>164.0 × 76.1 × 8.9 mm</small><small class="cr">正反面取自小米官網（POCO）的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2022"><model-viewer src="../models/devices/poco-m5.glb?v=7e0d9184" alt="Poco M5 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Poco M5</b><small>164.0 × 76.1 × 8.9 mm</small><small class="cr">正反面取自小米官網（POCO）的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2021"><span>2021</span></div><figure class="dev" data-brand="xiaomi" data-year="2021"><model-viewer src="../models/devices/xiaomi-11t.glb?v=3d24d899" alt="Xiaomi 11T 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Xiaomi 11T</b><span>Android 14</span><small>164.1 × 76.9 × 8.8 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2021"><model-viewer src="../models/devices/redmi-note-10-pro.glb?v=3f69548b" alt="Redmi Note 10 Pro 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 10 Pro</b><span>Android 11</span><small>164.0 × 76.5 × 8.1 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/5c1e1e0ad1a44f718b96a9c30c599620" target="_blank" rel="noopener">Redmi note 10 pro</a> by skakowskieliasz，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2021"><model-viewer src="../models/devices/redmi-note-10-5g.glb?v=65570211" alt="Redmi Note 10 5G 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Redmi Note 10 5G</b><span>Android 11</span><small>161.81 × 75.34 × 8.92 mm</small><small class="cr">正反面取自小米官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2020"><span>2020</span></div><figure class="dev" data-brand="vivo" data-year="2020"><model-viewer src="../models/devices/vivo-v2027.glb?v=019ae8aa" alt="Vivo V2027 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Vivo V2027</b><span>Android 12</span><small>164.41 × 76.32 × 8.41 mm</small><small class="cr">正反面取自vivo 官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><figure class="dev" data-brand="xiaomi" data-year="2020"><model-viewer src="../models/devices/poco-m3.glb?v=a2c834b5" alt="Poco M3 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Poco M3</b><span>Android 11</span><small>162.3 × 77.3 × 9.6 mm</small><small class="cr">依POCO 官網的規格與產品圖量測建模（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="2019"><span>2019</span></div><figure class="dev" data-brand="vivo" data-year="2019"><model-viewer src="../models/devices/vivo-1915.glb?v=86ae56e8" alt="Vivo 1915 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-205.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="20deg" camera-orbit="205deg 64deg auto"></model-viewer><figcaption><b>Vivo 1915</b><span>Android 12</span><small>162.15 × 76.47 × 8.89 mm</small><small class="cr">正反面取自vivo 官網的產品圖，鏡頭凸起依同一張圖定位（尺寸照官方規格）</small></figcaption></figure><div class="yr" data-year="配件"><span>配件</span></div><figure class="dev" data-brand="apple" data-year="配件"><model-viewer src="../models/devices/airpods-pro-2.glb?v=e032904b" alt="AirPods Pro 2 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-25.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" camera-orbit="25deg 60deg auto"></model-viewer><figcaption><b>AirPods Pro 2</b><small>充電盒 45.2 × 60.6 × 21.7 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/ab832f1595f44ecbb25c44047ae1a0a0" target="_blank" rel="noopener">Airpods pro 2</a> by agustin.burgues，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure><figure class="dev" data-brand="apple" data-year="配件"><model-viewer src="../models/devices/airtag-2.glb?v=2d386948" alt="AirTag 2 3D 模型" loading="lazy" reveal="auto" camera-controls auto-rotate auto-rotate-delay="800" rotation-per-second="20deg" interaction-prompt="none" environment-image="../models/sun-25.hdr" tone-mapping="neutral" shadow-intensity="0" shadow-softness="0.4" field-of-view="16deg" max-camera-orbit="auto auto 0.3m" camera-orbit="25deg 58deg 0.16m"></model-viewer><figcaption><b>AirTag 2</b><small>Ø 31.9 × 8.0 mm</small><small class="cr">模型：<a href="https://sketchfab.com/3d-models/9683be76f58d4e559f58437502489beb" target="_blank" rel="noopener">Apple AirTag</a> by DatSketch，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（已縮放、置中，貼圖重新壓縮）</small></figcaption></figure></div>
+  </div>
+  <p class="tb-note">每張卡片下方標有模型來源：DJI Air 3S 與 Avata 2 是 DJI 官網／DJI Store 3D 檢視所用的原廠模型；iPhone 17、iPhone 17 Pro Max、iPhone 18 Pro Max 是 Apple 官網 AR 檢視所用的原廠模型；Galaxy S26／S25／S24／S23 Ultra 是 Samsung 官網 3D 檢視所用的原廠模型；iPhone 16 Pro／14／14 Pro、Redmi Note 10 Pro／11 與 Anafi、AirPods、AirTag 為 Sketchfab 的實物級模型，依 CC BY 4.0 授權使用並標示作者；其餘手機（Pixel 8a／9a／10 Pro XL、Xiaomi 11T–15T、Redmi Note 10 5G–14、POCO M4–M7、vivo Y19／Y20／X90 Pro+／X100–X300 Pro）的正反面直接取自各廠官網或官方商城的產品圖，鏡頭模組的凸起依同一張圖定位；Pixel 6a、7a 與 POCO M3 官網已下架，仍依官方規格與產品圖建模；DJI Neo 依實驗室實機照片建模（DJI 官網沒有 Neo 的 3D 檔）。光線來自固定方向的太陽，地上的影子依此投射（tools/bake_shadow.py）。拖曳旋轉、滾輪縮放。</p>
+</section></main><footer><a class="brand" href="../"><img class="brand-logo" loading="lazy" decoding="async" src="../logo-96.png" alt="" width="36" height="36">GeoTrust<span>BY F459 LAB</span></a><span class="gt-motto" data-zh="讓每一個定位，都經得起假訊號。" data-en="Every position fix, built to withstand fake signals.">讓每一個定位，都經得起假訊號。</span><a href="../gnss/" data-zh="GNSS 訊號原理 →" data-en="GNSS signals →">GNSS 訊號原理 →</a></footer><script type="module">
+  const viewers = [...document.querySelectorAll('.dv-grid model-viewer')];
+
+  // ---- the two looks
+  const LOOKS = {
+    eng:  { skyboxImage: null, environmentImage: 'neutral', toneMapping: 'neutral', exposure: 1.05,
+            shadowIntensity: 0.35, shadowSoftness: 1, fieldOfView: '12deg' },
+    real: { skyboxImage: '../models/studio.hdr', environmentImage: null, toneMapping: 'agx', exposure: 1.0,
+            shadowIntensity: 1.6, shadowSoftness: 0.35, fieldOfView: '18deg' },
+  };
+  function setMode(mode) {
+    document.body.classList.toggle('eng', mode === 'eng');
+    for (const v of viewers) {
+      const L = LOOKS[mode];
+      if (L.skyboxImage) {                         // the floor projection only once the HDR is in
+        v.addEventListener('environment-change', () => v.setAttribute('skybox-height', v.dataset.skyHeight), { once: true });
+        v.skyboxImage = L.skyboxImage;
+      } else if (v.hasAttribute('skybox-image')) {   // drop the floor projection first, the HDR on the next update
+        v.setAttribute('skybox-height', '0m');
+        v.updateComplete.then(() => requestAnimationFrame(() => { v.removeAttribute('skybox-height'); v.removeAttribute('skybox-image'); }));
+      }
+      if (L.environmentImage) v.environmentImage = L.environmentImage; else v.removeAttribute('environment-image');
+      v.toneMapping = L.toneMapping; v.exposure = L.exposure;
+      v.shadowIntensity = L.shadowIntensity; v.shadowSoftness = L.shadowSoftness;
+      v.fieldOfView = L.fieldOfView;
+      v.minFieldOfView = '6deg'; v.maxFieldOfView = '30deg';
+    }
+  }
+
+  // ---- HUD: name tag, axis triad that follows the camera, a scale bar true at the orbit target's depth
+  const NICE = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+  for (const v of viewers) {
+    v.cameraOrbit = v.dataset.orbit;
+    const hud = v.querySelector('.hud');
+    const ctrl = document.createElement('div');
+    ctrl.className = 'ctrl';
+    ctrl.innerHTML = '<button type="button">重設視角</button><span>滾輪往游標處縮放 · 雙擊放大該處 · 右鍵拖曳平移</span>';
+    v.appendChild(ctrl);
+    hud.innerHTML = `<div class="tag"><b>${v.dataset.name}</b><span>F459 Lab · 單位 mm</span></div>
+      <canvas class="triad" width="168" height="168"></canvas>
+      <div class="scale"><div class="bar"></div><div class="ticks"></div></div>`;
+    const cv = hud.querySelector('canvas'), g = cv.getContext('2d');
+    const bar = hud.querySelector('.bar'), ticks = hud.querySelector('.ticks');
+    let lastKey = '', tips = [], hover = null;
+
+    function draw() {
+      if (!document.body.classList.contains('eng')) return;
+      const o = v.getCameraOrbit(), th = o.theta, ph = o.phi;
+      // screen basis for a camera at (theta, phi) looking at the target, model-viewer's Y up
+      const right = [Math.cos(th), 0, -Math.sin(th)];
+      const up = [-Math.cos(ph) * Math.sin(th), Math.sin(ph), -Math.cos(ph) * Math.cos(th)];
+      const view = [Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th)];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      // engineering axes, Z up: X = x, Y = -z, Z = y (right-handed)
+      const axes = [['X', [1, 0, 0], '#e0262b'], ['Y', [0, 0, -1], '#1fa334'], ['Z', [0, 1, 0], '#2457d6']]
+        .map(([n, w, c]) => ({ n, c, x: dot(w, right), y: dot(w, up), d: dot(w, view) }))
+        .sort((a, b) => a.d - b.d);
+      g.clearRect(0, 0, 168, 168);
+      const cx = 74, cy = 96, R = 52;
+      tips = [];
+      g.lineCap = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const a of axes) {                    // the negative half: short, faint, a ring to click
+        const nx = cx - a.x * R * 0.55, ny = cy + a.y * R * 0.55;
+        g.globalAlpha = hover === '-' + a.n ? 0.9 : 0.35;
+        g.strokeStyle = a.c; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(nx, ny); g.stroke();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(nx, ny, 7, 0, 7); g.fill(); g.stroke();
+        g.globalAlpha = 1;
+        tips.push({ id: '-' + a.n, x: nx, y: ny });
+      }
+      g.font = 'bold 22px Segoe UI, Arial';
+      for (const a of axes) {
+        const ex = cx + a.x * R, ey = cy - a.y * R;
+        tips.push({ id: a.n, x: cx + a.x * (R + 12), y: cy - a.y * (R + 12) });
+        if (hover === a.n) { g.fillStyle = a.c + '33'; g.beginPath(); g.arc(cx + a.x * (R + 16), cy - a.y * (R + 16), 17, 0, 7); g.fill(); }
+        g.strokeStyle = a.c; g.lineWidth = 5;
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+        const ang = Math.atan2(ey - cy, ex - cx);
+        g.fillStyle = a.c; g.beginPath();
+        g.moveTo(ex + Math.cos(ang) * 10, ey + Math.sin(ang) * 10);
+        g.lineTo(ex + Math.cos(ang + 2.4) * 9, ey + Math.sin(ang + 2.4) * 9);
+        g.lineTo(ex + Math.cos(ang - 2.4) * 9, ey + Math.sin(ang - 2.4) * 9); g.fill();
+        g.fillText(a.n, cx + a.x * (R + 24), cy - a.y * (R + 24));
+      }
+      g.fillStyle = '#999'; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill();
+
+      // millimetres per pixel at the target's distance
+      const h = v.clientHeight, fov = v.getFieldOfView() * Math.PI / 180;
+      const pxPerMm = h / (2 * o.radius * Math.tan(fov / 2) * 1000);
+      const want = v.clientWidth * 0.32 / pxPerMm;
+      const L = NICE.reduce((b, n) => Math.abs(n - want) < Math.abs(b - want) ? n : b, NICE[0]);
+      const key = L + ':' + Math.round(L * pxPerMm);
+      if (key !== lastKey) {
+        lastKey = key;
+        const segs = 4;
+        bar.style.width = `${L * pxPerMm}px`;
+        bar.innerHTML = '<i></i>'.repeat(segs);
+        ticks.style.width = bar.style.width;
+        ticks.innerHTML = [0, L / 2, L].map((t, k) => `<span style="left:${k * 50}%">${t}${k === 2 ? ' (mm)' : ''}</span>`).join('');
+      }
+    }
+    // zoom where the user points: the wheel moves the orbit target towards the surface under the cursor,
+    // a double-click flies in centred on that spot, a double-click on empty space (or the button) resets
+    v.setAttribute('min-camera-orbit', 'auto auto 0.006m');
+    let homeR = null;
+    const setCam = (t, th, ph, r) => {
+      v.cameraTarget = `${t.x}m ${t.y}m ${t.z}m`;
+      v.cameraOrbit = `${th}rad ${ph}rad ${r}m`;
+    };
+    const reset = () => { v.cameraTarget = 'auto auto auto'; v.cameraOrbit = v.dataset.orbit; };
+    ctrl.querySelector('button').addEventListener('click', reset);
+    v.addEventListener('load', () => { homeR = v.getCameraOrbit().radius; });
+    v.addEventListener('wheel', (e) => {
+      if (homeR === null) return;
+      e.preventDefault(); e.stopPropagation();
+      const o = v.getCameraOrbit(), t = v.getCameraTarget();
+      const k = Math.exp(Math.max(-1.2, Math.min(1.2, e.deltaY * (e.deltaMode ? 0.14 : 0.0045))));   // about x1.7 per notch
+      const r2 = Math.min(homeR * 2.5, Math.max(0.006, o.radius * k));
+      const f = 1 - r2 / o.radius;
+      const hit = v.positionAndNormalFromPoint(e.clientX, e.clientY);
+      const p = hit ? hit.position : t;
+      setCam({ x: t.x + (p.x - t.x) * f, y: t.y + (p.y - t.y) * f, z: t.z + (p.z - t.z) * f }, o.theta, o.phi, r2);
+    }, { capture: true, passive: false });
+    v.addEventListener('dblclick', (e) => {
+      const hit = v.positionAndNormalFromPoint(e.clientX, e.clientY);
+      if (!hit) { reset(); return; }
+      const o = v.getCameraOrbit();
+      setCam(hit.position, o.theta, o.phi, Math.max(0.01, o.radius * 0.22));
+    });
+    // HFSS-style triad: click an axis to look along it (the axis pointing at you), click it again for the
+    // opposite side; the faint rings are the negative axes; drag the triad to orbit
+    v.setAttribute('min-camera-orbit', 'auto 0deg 0.006m');
+    v.setAttribute('max-camera-orbit', 'auto 180deg auto');
+    const VIEWS = { X: [90, 90], '-X': [-90, 90], Y: [180, 90], '-Y': [0, 90], Z: [0, 0.01], '-Z': [0, 179.99] };
+    const opposite = (id) => id[0] === '-' ? id.slice(1) : '-' + id;
+    let lastView = null, drag = null;
+    const pick = (e) => {
+      const r = cv.getBoundingClientRect(), k = cv.width / r.width;
+      const px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+      let best = null, bd = 22;
+      for (const t of tips) { const d = Math.hypot(t.x - px, t.y - py); if (d < bd) { bd = d; best = t.id; } }
+      return best;
+    };
+    cv.title = '點 X / Y / Z 正對該軸，再點一次看反面；淡色圓圈是負軸；拖曳可旋轉';
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) { /* synthetic or lost pointer */ }
+      drag = { x: e.clientX, y: e.clientY, moved: false, o: v.getCameraOrbit() };
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.hypot(dx, dy) > 3) drag.moved = true;
+        if (drag.moved) {
+          const ph = Math.min(Math.PI - 1e-3, Math.max(1e-3, drag.o.phi - dy * 0.012));
+          v.cameraOrbit = `${drag.o.theta - dx * 0.012}rad ${ph}rad ${drag.o.radius}m`;
+          v.jumpCameraToGoal();
+        }
+        return;
+      }
+      const h = pick(e);
+      if (h !== hover) { hover = h; draw(); }
+    });
+    cv.addEventListener('pointerleave', () => { if (hover) { hover = null; draw(); } });
+    cv.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      const d = drag; drag = null;
+      if (!d || d.moved) return;
+      let id = pick(e);
+      if (!id) return;
+      if (id === lastView) id = opposite(id);       // a second click on the same axis: the other side
+      lastView = id;
+      const [th, ph] = VIEWS[id];
+      v.cameraTarget = 'auto auto auto';
+      v.cameraOrbit = `${th}deg ${ph}deg auto`;      // framed afresh along that axis
+    });
+    ['click', 'dblclick', 'wheel'].forEach((ev) => cv.addEventListener(ev, (e) => e.stopPropagation()));
+    v.addEventListener('camera-change', draw);
+    v.addEventListener('load', draw);
+    new ResizeObserver(() => { lastKey = ''; draw(); }).observe(v);
+  }
+  setMode('eng');
+
+  // ---- phone galleries: the newest in a showcase (click a thumbnail to bring it up), the rest in one lineup
+  //      seen from one camera distance, so their sizes compare
+  for (const gal of document.querySelectorAll('.gal.phones')) {
+    const cards = [...gal.querySelectorAll('.dev')];
+    const mvs = cards.map((c) => c.querySelector('model-viewer'));
+    if (gal.dataset.mode === 'lineup') {
+      mvs.forEach((v) => {
+        v.autoRotate = false; v.fieldOfView = '22deg';
+        v.cameraTarget = '0m 0.08m 0m'; v.cameraOrbit = '180deg 86deg 0.46m';
+      });
+      continue;
+    }
+    const select = (card) => {
+      cards.forEach((c) => c.classList.toggle('sel', c === card));
+      mvs.forEach((v) => {
+        const on = v.closest('.dev') === card;
+        v.autoRotate = on;
+        if (!on && v.resetTurntableRotation) v.resetTurntableRotation(0);
+      });
+    };
+    select(cards[0]);
+    gal.addEventListener('click', (e) => {
+      const card = e.target.closest('.dev');
+      if (card && !card.classList.contains('sel') && !e.target.closest('a')) select(card);
+    });
+  }
+
+  // ---- brand filter for the lineup: hide other brands, and any year label left with nothing after it
+  for (const bar of document.querySelectorAll('.brand-bar')) {
+    const gal = bar.nextElementSibling;
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-brand]');
+      if (!b) return;
+      const want = b.dataset.brand;
+      bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      gal.querySelectorAll('.dev').forEach((c) => { c.hidden = want !== 'all' && c.dataset.brand !== want; });
+      gal.querySelectorAll('.yr').forEach((y) => {
+        const yr = y.dataset.year;
+        y.hidden = ![...gal.querySelectorAll(`.dev[data-year="${yr}"]`)].some((c) => !c.hidden);
+      });
+      gal.scrollLeft = 0;
+    });
+  }
+</script><script defer src="../app.js?v=lang27"></script><script defer src="../pages.js?v=fix1"></script><script defer src="../fx.js?v=19"></script><script defer src="../header.js?v=2"></script></body></html>

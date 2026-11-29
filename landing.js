@@ -389,6 +389,11 @@
     2: [['把', '整片天空', '搬進實驗室'], ['Bring', 'the whole sky', 'into the lab']],
     3: [['在實驗室裡', '造一片天空', 'GPS／北斗衛星訊號模擬平台'], ['In the lab', 'we build a sky', 'A GPS / BeiDou signal simulation platform']],
     4: [['在實驗室裡重現', '天空', 'GPS・北斗・可控・可重播'], ['Recreated in the lab', 'the sky', 'GPS · BeiDou · controlled · repeatable']],
+    // 5–7: MotionSites-style openings (ms-hero.css / ms-hero.js).
+    5: [['F459 · 衛星訊號模擬', '造一片天空', '就在實驗室裡'], ['F459 · Satellite signal simulation', 'Build a sky', 'right here in the lab']],
+    6: [['在實驗室裡', '造一片天空', 'GPS · 北斗 · 可控 · 可重播'], ['In the lab', 'we build a sky', 'GPS · BeiDou · controlled · repeatable']],
+    7: [['> GeoTrust', '造一片天空', 'GPS／北斗衛星訊號模擬平台'], ['> GeoTrust', 'Build a sky', 'A GPS / BeiDou signal simulation platform']],
+    8: [['> GeoTrust', '造一片天空', 'GPS／北斗衛星訊號模擬平台'], ['> GeoTrust', 'Build a sky', 'A GPS / BeiDou signal simulation platform']],
   };
   const ht = $('.ht');
   const setHero = v => { if (!HEROES[v]) v = '3'; hero.dataset.hero = v;

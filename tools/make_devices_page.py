@@ -126,7 +126,7 @@ def write_ar_page(src, mv):
 </head><body>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
-<div class="top"><b>USRP B210</b><span>F459 Lab · 依實驗室這塊板子的照片 1:1 還原 · 拖曳可轉動</span></div>
+<div class="top"><b>USRP B210</b><span>F459 Lab · 1:1 還原 · 拖曳轉動 · 雙指縮放 · 點兩下復原</span></div>
 <div id="msg">正在開啟相機…</div>
 <div class="bot"><a id="place" href="#">放到桌上（實際尺寸）</a><button id="pause" class="alt" type="button">暫停旋轉</button><a class="alt" href="../">設備總覽</a></div>
 <script type="module">
@@ -193,28 +193,60 @@ function fit() {
   camera.aspect = w / h;
   const v = VFOV * Math.PI / 180, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
   const narrow = Math.min(v, hf);
-  const d = Math.max(0.25, radius / (0.7 * Math.tan(narrow / 2)));
+  baseD = Math.max(0.25, radius / (0.7 * Math.tan(narrow / 2)));
+  applyZoom();
+}
+// zoom: the camera moves nearer / farther along the line to the board, so it stays in the middle at any size
+let baseD = 0.4, zoom = 1;
+const ZMIN = 0.35, ZMAX = 6;
+function applyZoom() {
+  zoom = Math.max(ZMIN, Math.min(ZMAX, zoom));
+  const d = baseD / zoom;
   camera.position.set(0, 0, d); camera.lookAt(0, 0, 0);
-  camera.near = d / 20; camera.far = d * 20;
+  camera.near = Math.max(0.002, d / 30); camera.far = d * 30;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', fit);
 
-// drag to turn it by hand; it keeps turning on its own afterwards
+// one finger (or mouse) drags to turn it; two fingers pinch to zoom; mouse wheel zooms; double tap resets
 let dragging = false, lx = 0, ly = 0, yaw = 0, pitch = 0, paused = false;
-canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+const pts = new Map();
+let pinch0 = 0, zoom0 = 1, lastTap = 0;
+const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+canvas.addEventListener('pointerdown', e => {
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pts.size === 2) { dragging = false; pinch0 = dist(); zoom0 = zoom; }
+  else if (pts.size === 1) {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    const now = performance.now();
+    if (now - lastTap < 300) { zoom = 1; yaw = 0; pitch = 0; applyZoom(); }
+    lastTap = now;
+  }
+});
 canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size >= 2) { if (pinch0 > 0) { zoom = zoom0 * dist() / pinch0; applyZoom(); } return; }
   if (!dragging) return;
   yaw += (e.clientX - lx) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.01));
   lx = e.clientX; ly = e.clientY;
 });
-addEventListener('pointerup', () => { dragging = false; });
+const up = e => {
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinch0 = 0;
+  if (pts.size === 1) { const p = [...pts.values()][0]; dragging = true; lx = p.x; ly = p.y; }   // back to turning, no jump
+  if (pts.size === 0) dragging = false;
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= Math.exp(-e.deltaY * 0.0015); applyZoom(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());   // iOS: no page zoom
 document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '繼續旋轉' : '暫停旋轉'; };
 
 let last = performance.now(), angle = 0;
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (!dragging && !paused) angle += SPIN * dt;
+  if (!dragging && pts.size < 2 && !paused) angle += SPIN * dt;
   spin.rotation.set(pitch, angle + yaw, 0, 'XYZ');
   spin.position.y = Math.sin(now / 1400) * radius * 0.03;     // a slight float
   renderer.render(scene, camera);

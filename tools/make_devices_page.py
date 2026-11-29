@@ -88,10 +88,10 @@ def _ver(path):
 AR_PAGES = [
     dict(key='b210', out=('devices', 'ar'), title='USRP B210', model=r'models/usrp-b210\.glb[^"]*',
          sub='F459 Lab · 依實驗室這塊板子的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
-         down={'re': '^(USB|DC jack|10MHz|PPS)'}, pattern=False),
+         down={'re': '^(USB|DC jack|10MHz|PPS)'}, pattern=False, roll=0),
     dict(key='yagi', out=('devices', 'ar', 'yagi'), title='印刷式 Yagi-Uda', model=r'models/yagi-printed\.glb[^"]*',
          sub='F459 Lab · 依實驗室這片天線的照片 1:1 還原 · 拖曳 360° 轉動 · 雙指縮放',
-         down={'vec': [0, 0, 1]}, pattern=True),
+         down={'vec': [0, 0, 1]}, pattern=True, roll=45),
 ]
 
 
@@ -201,9 +201,12 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
 const camera = new THREE.PerspectiveCamera(LONG_FOV, 1, 0.01, 10);
 
 const user = new THREE.Group();      // the viewer's own turning: a free trackball, any direction, all the way round
+const roll = new THREE.Group();      // laid along a slant across the screen (CFG.roll deg; the Yagi at 45 deg so it fits)
 const spin = new THREE.Group();      // the slow turn about the screen's vertical axis
 const tilt = new THREE.Group();      // the board facing the viewer, its rear connector edge pointing down
-user.add(spin); spin.add(tilt); scene.add(user);
+user.add(roll); roll.add(spin); spin.add(tilt); scene.add(user);
+roll.rotation.z = -CFG.roll * Math.PI / 180;     // the far end toward the upper right; the slow turn is about its own long axis
+let sizeL = 0.18, sizeW = 0.1;                   // its length (down edge to far end) and width, for fitting it on the screen
 let radius = 0.09, pattern = null;
 
 // ---- the 3D radiation pattern (realized gain, dBi) of the printed Yagi, in the model's frame: the feed at the origin,
@@ -257,6 +260,7 @@ new GLTFLoader().load(MODEL, g => {
   } else r = new THREE.Vector3(...CFG.down.vec);
   r.addScaledVector(up, -r.dot(up)).normalize();                       // rear-edge direction in the board's plane
   const sideM = new THREE.Vector3().crossVectors(up, r);
+  { const sz = box.getSize(new THREE.Vector3()); sizeL = Math.abs(sz.dot(r)); sizeW = Math.abs(sz.dot(sideM)); }
   const n = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN));     // board face, toward the viewer
   const down = new THREE.Vector3(0, -Math.cos(LEAN), Math.sin(LEAN)); // rear edge: down (and a little forward)
   const sideW = new THREE.Vector3().crossVectors(n, down);
@@ -284,7 +288,10 @@ function fit() {
   camera.aspect = w / h;
   const t = Math.tan(LONG_FOV * Math.PI / 360);
   camera.fov = (h >= w ? LONG_FOV : 2 * Math.atan(t * h / w) * 180 / Math.PI);
-  baseD = REAL_D;
+  // 1:1 at 40 cm, or farther if it would not fit: its slanted outline within 92 % of the screen
+  const hx = Math.tan(camera.fov * Math.PI / 360) * camera.aspect, hy = Math.tan(camera.fov * Math.PI / 360);
+  const a = CFG.roll * Math.PI / 180, wx = sizeL * Math.sin(a) + sizeW * Math.cos(a), wy = sizeL * Math.cos(a) + sizeW * Math.sin(a);
+  baseD = Math.max(REAL_D, wx / 2 / (0.92 * hx) + 0.02, wy / 2 / (0.92 * hy) + 0.02);
   applyZoom();
 }
 // zoom: the camera moves nearer / farther along the line to the board, so it stays in the middle at any size
@@ -297,7 +304,7 @@ function applyZoom() {
   camera.near = Math.max(0.002, d / 30); camera.far = d * 30;
   camera.updateProjectionMatrix();
   const sc = document.getElementById('scale');
-  if (sc) sc.textContent = Math.abs(zoom - 1) < 0.02 ? '1:1（鏡頭前 40 cm 的實際大小）' : `${zoom.toFixed(1)}× 實際大小`;
+  if (sc) sc.textContent = Math.abs(zoom - 1) < 0.02 ? `1:1（鏡頭前 ${Math.round(baseD * 100)} cm 的實際大小）` : `${zoom.toFixed(1)}×（鏡頭前 ${Math.round(baseD * 100)} cm 的實際大小）`;
 }
 addEventListener('resize', fit);
 
@@ -377,7 +384,7 @@ if (ios) {
 </script>
 </body></html>
 """
-    js_cfg = {'title': cfg['title'], 'down': cfg['down'], 'pattern': cfg['pattern']}
+    js_cfg = {'title': cfg['title'], 'down': cfg['down'], 'pattern': cfg['pattern'], 'roll': cfg['roll']}
     page = (page.replace('__MODEL__', f'{prefix}{glb}').replace('__FILES__', json.dumps(files))
             .replace('__CFG__', json.dumps(js_cfg, ensure_ascii=False))
             .replace('__TITLE__', cfg['title']).replace('__SUB__', cfg['sub']).replace('__PREFIX__', prefix)

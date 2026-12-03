@@ -1531,3 +1531,52 @@ html.egg-glitch body{animation:egg-glitch .22s steps(3)}
 .sys-more{margin-top:18px}
 .sys-fuse-go:hover,.sys-more:hover{border-color:#8affdd;background:#8affdd1f}
 .sys-dl .sys-more,.sys-nmea .sys-more{display:block;width:max-content;max-width:100%;margin:16px auto 4px}
+/* 團隊成員：大頭照卡片（分年度，滿版） */
+.tm-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,6vw,80px) clamp(18px,2.4vw,28px)}
+.tm-year-block{display:grid;grid-template-rows:auto 1fr;gap:clamp(18px,2.4vw,26px);min-width:0}
+.tm-year-block:has(.tm-card:nth-child(2)){grid-column:1/-1}
+.tm-co-head{display:flex;align-items:flex-end;gap:clamp(14px,2vw,22px);padding-bottom:14px;border-bottom:1px solid var(--rule);position:relative}
+.tm-co-head::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:88px;background:linear-gradient(90deg,var(--gold),var(--mint))}
+.tm-co-head b{font:700 clamp(56px,6.5vw,92px)/.8 Orbitron,sans-serif;color:transparent;-webkit-text-stroke:1px #d9bf8ccc;letter-spacing:-2px}
+.tm-co-k{display:block;margin-bottom:4px;font:700 13px Orbitron,'Noto Sans TC',sans-serif;letter-spacing:3px;color:var(--mint)}
+.tm-co-head strong{display:block;font:700 clamp(22px,2.4vw,30px)/1.25 'Noto Serif TC',serif;color:var(--ink)}
+.tm-co-n{margin-left:auto;align-self:flex-end;font:600 13px Orbitron,'Noto Sans TC',sans-serif;letter-spacing:1.5px;color:#9fb4c8;white-space:nowrap}
+.tm-cards{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.4vw,28px);grid-template-columns:1fr}
+.tm-year-block:has(.tm-card:nth-child(2)) .tm-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tm-year-block:has(.tm-card:nth-child(2)) .tm-card{grid-column:span 2}
+.tm-year-block:has(.tm-card:nth-child(5)) .tm-card:nth-child(n+4){grid-column:span 3}
+.tm-card{position:relative;overflow:hidden;box-sizing:border-box;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding:clamp(34px,4vw,52px) clamp(22px,3vw,40px) clamp(26px,3vw,36px);border:1px solid var(--rule);background:radial-gradient(120% 70% at 50% 0%,#8affdd1a,transparent 60%),linear-gradient(180deg,#0e2236,#0a1828);transition:border-color .25s,transform .25s,box-shadow .25s}
+.tm-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--mint),transparent);opacity:.7}
+.tm-card:hover{border-color:#8affdd66;transform:translateY(-4px);box-shadow:0 24px 50px #0009}
+.tm-card-photo{flex:0 0 auto;width:clamp(170px,17vw,232px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(from 210deg,var(--gold),var(--mint),var(--gold));box-shadow:0 0 0 10px #8affdd0d,0 18px 44px #000a}
+.tm-card-photo img,.tm-card-initials{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;object-fit:cover;object-position:50% 50%;border:4px solid #07101e;background:#0b1c2e}
+.tm-card-body{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.po .tm-card-name{margin:0;display:grid;gap:6px;justify-items:center;font:700 clamp(26px,2.6vw,34px)/1.2 'Noto Serif TC',serif;color:var(--ink)}
+.tm-card-alias{display:block;max-width:100%;font:600 clamp(13px,1.2vw,15px) Orbitron,sans-serif;color:var(--gold);letter-spacing:2px;overflow-wrap:anywhere}
+.tm-card-tags{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:9px;max-width:34em}
+.tm-card-tags li{padding:6px 15px;border:1px solid #d9bf8c66;border-radius:999px;background:#d9bf8c14;font-size:15px;line-height:1.5;color:var(--ink)}
+.tm-card .tm-chips{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;gap:7px;margin-top:auto!important;padding-top:10px}
+.tm-card .tm-chips small{grid-column:1/-1;margin:0;font-size:13px;color:#9fb4c8}
+.tm-card .tm-chips small+a:last-child{grid-column:1/-1;justify-self:center}
+@media(max-width:980px){.tm-team{grid-template-columns:1fr}.tm-year-block:has(.tm-card:nth-child(2)) .tm-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-year-block:has(.tm-card:nth-child(2)) .tm-card,.tm-year-block:has(.tm-card:nth-child(5)) .tm-card:nth-child(n+4){grid-column:auto}.tm-year-block:has(.tm-card:nth-child(5)) .tm-card:last-child{grid-column:1/-1}}
+@media(max-width:600px){.tm-year-block:has(.tm-card:nth-child(2)) .tm-cards{grid-template-columns:1fr}.tm-co-n{display:none}}
+/* 研究重點：科技感 HUD 面板 */
+.tm-card-tags{counter-reset:tag;position:relative;flex:1;width:100%;max-width:none;min-height:236px;box-sizing:border-box;margin:6px 0 0;padding:44px 18px 18px;display:grid;grid-template-columns:1fr;align-content:start;gap:8px;text-align:left;border:1px solid #8affdd2e;background:linear-gradient(#8affdd0a 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#8affdd0a 1px,transparent 1px) 0 0/22px 100%,linear-gradient(180deg,#061220ee,#08182aee);box-shadow:inset 0 0 30px #8affdd0f}
+.tm-card-tags::before{content:"// RESEARCH FOCUS";position:absolute;left:18px;right:18px;top:13px;padding-bottom:8px;border-bottom:1px dashed #8affdd33;font:600 11px Orbitron,Consolas,monospace;letter-spacing:2.5px;color:var(--mint);text-shadow:0 0 8px #8affdd88}
+.tm-card-tags::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(var(--mint),var(--mint)) left top/16px 2px no-repeat,linear-gradient(var(--mint),var(--mint)) left top/2px 16px no-repeat,linear-gradient(var(--mint),var(--mint)) right top/16px 2px no-repeat,linear-gradient(var(--mint),var(--mint)) right top/2px 16px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/16px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/2px 16px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/16px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/2px 16px no-repeat}
+.tm-card-tags li{counter-increment:tag;display:flex;align-items:center;gap:10px;min-width:0;padding:7px 12px 7px 10px;border:0;border-left:2px solid #8affdd66;border-radius:0;background:linear-gradient(90deg,#8affdd17,#8affdd05 70%,transparent);font-size:15px;line-height:1.45;color:var(--ink);transition:background .2s,border-color .2s}
+.tm-card-tags li::before{content:counter(tag,decimal-leading-zero);flex:0 0 auto;font:700 12px Orbitron,Consolas,monospace;color:var(--mint);text-shadow:0 0 6px #8affdd99}
+.tm-card-tags li::after{content:"";flex:1 1 12px;min-width:12px;height:1px;margin-left:4px;background:repeating-linear-gradient(90deg,#8affdd55 0 3px,transparent 3px 7px)}
+.tm-card:hover .tm-card-tags li{border-left-color:var(--mint)}
+.tm-card-tags li:hover{background:linear-gradient(90deg,#8affdd2a,#8affdd08 80%,transparent)}
+.tm-card-tags{gap:6px;min-height:352px}.tm-card-tags li{padding:6px 12px 6px 10px;white-space:nowrap}.tm-card-tags li>*{min-width:0}
+@media(max-width:600px){.tm-card-tags{min-height:0}.tm-year-block .tm-card-tags{grid-template-columns:1fr!important}}
+/* 項目自動填滿面板：少項目時放大成模組 */
+.tm-card-tags{grid-auto-rows:minmax(36px,1fr);align-content:stretch}
+.tm-card-tags li{position:relative;overflow:hidden}
+.tm-card-tags:not(:has(li:nth-child(4))) li{gap:18px;padding:0 22px;border-left-width:3px;font-size:clamp(17px,1.6vw,20px);font-weight:700;letter-spacing:.5px;background:linear-gradient(90deg,#8affdd1f,#8affdd06 65%,transparent),repeating-linear-gradient(0deg,#8affdd08 0 1px,transparent 1px 6px)}
+.tm-card-tags:not(:has(li:nth-child(4))) li::before{font-size:clamp(30px,3vw,40px);color:transparent;-webkit-text-stroke:1px var(--mint);text-shadow:0 0 14px #8affdd55}
+.tm-card-tags:not(:has(li:nth-child(4))) li::after{position:absolute;right:18px;top:50%;width:64px;height:22px;flex:none;margin:0;transform:translateY(-50%);background:linear-gradient(90deg,#8affdd88 0 3px,transparent 3px 9px,#8affdd66 9px 12px,transparent 12px 18px,#8affdd44 18px 21px,transparent 21px 27px,#8affdd33 27px 30px,transparent 30px) bottom/100% 100% no-repeat;-webkit-mask:linear-gradient(0deg,#000 30%,#0004);mask:linear-gradient(0deg,#000 30%,#0004);opacity:.8}
+.tm-card-tags:has(li:nth-child(4)) li::after{display:none}
+.tm-card-tags li::after{display:none!important}.tm-card-tags:not(:has(li:nth-child(4))) li{white-space:normal;padding:10px 18px;gap:14px;font-size:clamp(16px,1.45vw,19px)}.tm-card-tags:not(:has(li:nth-child(4))) li::before{font-size:clamp(28px,2.6vw,38px)}
+.po .tm-card-name{font-family:Orbitron,"Noto Sans TC",sans-serif;letter-spacing:1.5px;font-size:clamp(24px,2.3vw,30px);overflow-wrap:anywhere}

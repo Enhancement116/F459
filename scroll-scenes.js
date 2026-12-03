@@ -815,7 +815,8 @@
 
   // One mark glides between the site links and between the chapters.
   const placeMark = (box, el) => {
-    if (!box || !el) return;
+    if (!box) return;
+    if (!el) { box.style.setProperty('--gw', '0px'); return; }
     box.style.setProperty('--gx', `${el.offsetLeft}px`);
     box.style.setProperty('--gw', `${el.offsetWidth}px`);
   };
@@ -823,10 +824,10 @@
   const rail = $('.pcn-bar ol');
   const menu = $('.menu-toggle');
   const placeMarks = () => {
-    placeMark(siteNav, $('a[aria-current=page]', siteNav));
+    placeMark(siteNav, $('#site-nav > [aria-current=page], #site-nav > .is-current'));
     placeMark(rail, $('a.is-current', rail)?.parentElement);
   };
-  siteNav?.addEventListener('mouseover', e => placeMark(siteNav, e.target.closest('a')));
+  siteNav?.addEventListener('mouseover', e => placeMark(siteNav, e.target.closest('#site-nav > *')));
   siteNav?.addEventListener('mouseleave', placeMarks);
   if (rail) new MutationObserver(placeMarks).observe(rail, { subtree: true, attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', placeMarks);

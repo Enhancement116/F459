@@ -1,0 +1,47 @@
+/* Header groups: 專案 ▾ / GNSS 訊號原理 / 實驗室 ▾. Loaded last on every page, so it wins over the older header rules. */
+html body header nav{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
+html body header nav .nav-group{position:relative;display:flex;align-items:center;flex:none}
+html body header nav .nav-group-btn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:clamp(44px,2.9vw,54px);margin:0;padding:0 clamp(10px,1vw,20px);border:0;border-radius:999px;background:none;color:#c7d5e6;font:500 clamp(18px,1.25vw,24px)/1 'Noto Sans TC',sans-serif;white-space:nowrap;cursor:pointer;transition:color .2s}
+html body header nav .nav-group-btn::after{content:"";width:.38em;height:.38em;margin-top:-.2em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .25s,margin .25s}
+html body header nav .nav-group-btn:hover,html body header nav .nav-group.is-current>.nav-group-btn,html body header nav .nav-group.is-open>.nav-group-btn{color:#fff}
+html body header nav .nav-group.is-open>.nav-group-btn::after{transform:rotate(225deg);margin-top:.2em}
+html body header nav .nav-group-btn:focus-visible{outline:2px solid #8affdd;outline-offset:2px}
+
+/* The menu under a group */
+html body header nav .nav-menu{position:absolute;z-index:60;top:calc(100% + 10px);left:50%;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:8px;border:1px solid #ffffff1f;border-radius:18px;background:#0b1118f5;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 40px #00000080;opacity:0;visibility:hidden;translate:-50% -6px;transition:opacity .18s,translate .18s,visibility 0s .18s}
+html body header nav .nav-menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+html body header nav .nav-group.is-open>.nav-menu{opacity:1;visibility:visible;translate:-50% 0;transition:opacity .18s,translate .18s}
+@media(hover:hover) and (min-width:861px){
+  html body header nav .nav-group:hover>.nav-menu{opacity:1;visibility:visible;translate:-50% 0;transition:opacity .18s,translate .18s}
+  html body header nav .nav-group:hover>.nav-group-btn{color:#fff}
+  html body header nav .nav-group:hover>.nav-group-btn::after{transform:rotate(225deg);margin-top:.2em}
+}
+html body header nav .nav-menu a,html body header nav .nav-menu a[aria-current=page]{display:flex!important;align-items:center;justify-content:flex-start!important;height:46px!important;min-height:0!important;margin:0!important;padding:0 16px!important;border-radius:12px;background:none!important;color:#c7d5e6;font-size:17px!important;white-space:nowrap;text-align:left}
+html body header nav .nav-menu a:hover,html body header nav .nav-menu a:focus-visible{color:#fff;background:#8affdd14!important}
+html body header nav .nav-menu a[aria-current=page]{color:#8affdd!important;background:#8affdd14!important}
+
+/* A computer: the three items sit in one row in the middle of the header */
+@media(min-width:861px){
+  html body header .menu-toggle{display:none!important}
+  html body header nav{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;translate:-50% -50%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
+  html body header nav>a,html body header nav>a[aria-current=page],html body header nav .nav-group-btn{height:clamp(44px,2.9vw,54px)!important;padding:0 clamp(14px,1.2vw,24px)!important;font-size:clamp(17px,1.25vw,24px)!important}
+}
+/* Phones and small tablets: the row fits beside the logo, and a group's menu drops down as a sheet across the screen */
+@media(max-width:860px){
+  html body header .menu-toggle{display:none!important}
+  html body header{gap:6px}
+  html body header .brand{font-size:0;gap:0}
+  html body header .brand span{display:none}
+  html body header nav{position:static!important;display:flex!important;flex:1 1 auto;justify-content:center;min-width:0;flex-direction:row!important;align-items:center!important;gap:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important;translate:none!important}
+  html body header nav::before{display:none!important}
+  html body header nav>a,html body header nav>a[aria-current=page]{flex:none;height:38px!important;min-height:0!important;margin:0!important;padding:0 8px!important;font-size:15px!important;background:none!important;white-space:nowrap}
+  html body header nav>a[aria-current=page],html body header nav .nav-group.is-current>.nav-group-btn{color:#8affdd!important}
+  html body header nav .nav-group{position:static}
+  html body header nav .nav-group-btn{height:38px;padding:0 8px;font-size:15px;gap:5px}
+  html body header nav .nav-menu{position:fixed;top:calc(var(--sys-top,70px) - 4px);left:12px;right:12px;min-width:0;translate:0 -6px}
+  html body header nav .nav-group.is-open>.nav-menu{translate:0 0}
+  html body header nav .nav-menu::before{display:none}
+}
+@media(max-width:420px){
+  html body header nav>a,html body header nav .nav-group-btn{padding:0 5px!important;font-size:14px!important}
+}

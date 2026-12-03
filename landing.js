@@ -429,9 +429,9 @@
 
   // ---- Header: one mark glides between the site links (as scroll-scenes.js does on the other pages).
   const siteNav = $('#site-nav');
-  const placeMark = el => { if (!siteNav || !el) return; siteNav.style.setProperty('--gx', `${el.offsetLeft}px`); siteNav.style.setProperty('--gw', `${el.offsetWidth}px`); };
-  const homeMark = () => placeMark($('a[aria-current=page]', siteNav));
-  siteNav?.addEventListener('mouseover', e => placeMark(e.target.closest('a')));
+  const placeMark = el => { if (!siteNav) return; if (!el) { siteNav.style.setProperty('--gw', '0px'); return; } siteNav.style.setProperty('--gx', `${el.offsetLeft}px`); siteNav.style.setProperty('--gw', `${el.offsetWidth}px`); };
+  const homeMark = () => placeMark($('#site-nav > [aria-current=page], #site-nav > .is-current'));
+  siteNav?.addEventListener('mouseover', e => placeMark(e.target.closest('#site-nav > *')));
   siteNav?.addEventListener('mouseleave', homeMark);
   addEventListener('resize', homeMark);
   document.fonts?.ready.then(homeMark);

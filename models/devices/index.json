@@ -159,6 +159,11 @@
   "kind": "phone",
   "dims": "163.4 × 78.1 × 8.9 mm"
  },
+ "dji-air-2s": {
+  "name": "DJI Air 2S",
+  "kind": "drone",
+  "dims": "180 × 97 × 77 mm（折疊）／ 183 × 253 × 77 mm（展開）"
+ },
  "dji-air-3s": {
   "name": "DJI Air 3S",
   "kind": "drone",

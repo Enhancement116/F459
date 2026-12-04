@@ -47,10 +47,28 @@ html body header nav .nav-menu a[aria-current=page]{color:#8affdd!important;back
   html body header nav>a,html body header nav .nav-group-btn{padding:0 5px!important;font-size:14px!important}
 }
 /* The narrowest phones (360px), where the nav also holds the reading-mode button: everything a little tighter, so nothing runs into the logo or EN */
-@media(max-width:380px){
+@media(max-width:600px){
   html body header{padding-left:6px!important;padding-right:6px!important;gap:2px!important}
   html body header .lang{padding:0 6px!important;font-size:14px!important}
   html body header nav:has(.sys-mode){justify-content:flex-start!important}
   html body header nav:has(.sys-mode)>a,html body header nav:has(.sys-mode) .nav-group-btn{padding:0 4px!important;font-size:12.5px!important;gap:2px!important}
   html body header nav .sys-mode{padding:0 7px!important;font-size:11.5px!important;margin-left:2px!important}
 }
+/* Phones: five items beside the logo, so the two long links show a short label */
+@media(max-width:600px){
+  html body header nav>a[data-short]{font-size:0!important}
+  html body header nav>a[data-short]::after{content:attr(data-short)!important;display:inline!important;position:static!important;width:auto!important;height:auto!important;background:none!important;transform:none!important;opacity:1!important;font-size:14px!important}
+  html[lang=en] body header nav>a[data-short]::after{content:attr(data-short-en)!important}
+}
+@media(max-width:600px){html body header nav:has(.sys-mode)>a[data-short]::after{font-size:12.5px!important}}
+@media(max-width:380px){
+  html body header nav:has(.sys-mode)>a,html body header nav:has(.sys-mode) .nav-group-btn{padding:0 3px!important}
+  html body header nav:has(.sys-mode)>a:not([data-short]),html body header nav:has(.sys-mode) .nav-group-btn{font-size:12px!important}
+  html body header nav:has(.sys-mode)>a[data-short]::after{font-size:12px!important}
+  html body header nav .sys-mode{padding:0 5px!important;font-size:11px!important}
+  html body header .lang{padding:0 4px!important;font-size:13px!important}
+  html[lang=en] body header nav .sys-mode{padding:0 3px!important;font-size:10.5px!important}
+}
+/* An open menu sits above the chapter rail on the scroll pages (the rail is z-index 41, the header 40) */
+html body header:has(.nav-group.is-open){z-index:60!important}
+@media(hover:hover) and (min-width:861px){html body header:has(.nav-group:hover){z-index:60!important}}

@@ -822,6 +822,54 @@ def drone_air3():
     return P
 
 
+def drone_air2s():
+    """DJI Air 2S, from the DJI official spec sheet: unfolded 183 x 253 x 77 mm (L x W x H), 595 g, 7238F props,
+    a single 1-inch camera on a three-axis gimbal. Same family layout as the Air 3, scaled to size."""
+    P = []
+    grey, grey_d, black = dmat('#9a9da2', 0.05, 0.5), dmat('#83868b', 0.05, 0.5), dmat('#141517', 0.1, 0.45)
+    LM = drone_lens_mats()
+    # fuselage: rounded box, highest over the front shoulders, nose sloping down to the gimbal bay
+    P.append(('Body', grey, dp.loft_panels([(-112, 25, 21, 66, 41, 4), (-105, 34, 29, 74, 34, 5), (-60, 39, 33, 80, 30, 5), (20, 42, 35, 82, 30, 5),
+                                            (56, 41, 34, 83, 33, 5), (78, 37, 30, 79, 40, 5), (90, 30, 22, 70, 47, 4), (95, 22, 15, 63, 52, 3)])))
+    # battery seam across the top and the rear vents
+    P.append(('Battery seam', black, dp.loft_panels([(-40.6, 39.4, 33.4, 80.4, 30.4, 5), (-39.4, 39.4, 33.4, 80.4, 30.4, 5)])))
+    # two rounded shoulders over the forward vision sensors
+    for sx in (-1, 1):
+        dp.slab_panel(P, grey, (sx * 23, 79, 65), (24, 14, 38), r=3.2, taper=3)
+        dp.lens_front(P, LM, sx * 23, 72, 86.5, 4.4, ring=1.2, normal=(sx * 0.25, 0.1, 1))          # forward fisheye pair
+        dp.lens_front(P, LM, sx * 20, 66, -108, 3.6, ring=1.0, normal=(sx * 0.2, 0.1, -1))          # backward pair
+        dp.lens_front(P, LM, sx * 18, 29.5, 10, 3.2, ring=0.9, normal=(0, -1, 0))                   # downward pair
+    # gimbal bay and the dual camera head (wide on top, tele below)
+    dp.slab_panel(P, black, (0, 44, 84), (40, 22, 22), r=4)
+    dp.box(P, black, (0, 40, 92), (30, 10, 8), r=3)                 # yoke
+    dp.box(P, black, (0, 33, 100), (34, 38, 24), r=7, n=3.2)        # camera head
+    dp.lens_front(P, LM, 0, 33, 112, 10.5, ring=2.0)              # single 1-inch camera
+    # arms: front pair low, swinging forward with landing legs; rear pair high, swinging back
+    mot_f, mot_r = (150, 60, 96), (138, 66, -142)
+    for sx in (-1, 1):
+        fx, fy, fz = mot_f; rx, ry, rz = mot_r
+        P.append(('Front arm', grey, dp.hard(dp.tube([(sx * 34, 50, 50), (sx * 80, 54, 74), (sx * (fx - 10), fy - 4, fz - 4)], [(7, 6, 8), (6, 5, 8), (6, 5.5, 8)]))))
+        P.append(('Front leg', grey, dp.hard(dp.tube([(sx * fx, fy - 6, fz), (sx * (fx - 2), 18, fz + 2), (sx * (fx - 3), 1.5, fz + 3)], [(6.5, 6, 2.6), (5, 5, 2.6), (3.6, 3.6, 2.4)]))))
+        P.append(('Rear arm', grey, dp.hard(dp.tube([(sx * 32, 62, -70), (sx * 80, 64, -104), (sx * (rx - 10), ry - 4, rz + 6)], [(7, 6, 8), (6, 5, 8), (6, 5.5, 8)]))))
+        for (mx, my, mz) in ((sx * fx, fy, fz), (sx * rx, ry, rz)):
+            P.append(('Motor mount', grey, dp.revolve([(15, -8), (15.5, -2), (14, 0)], (mx, my, mz), 40)))
+            dp.motor(P, dmat('#3b3d41', 0.6, 0.35), dmat('#2a2b2e', 0.5, 0.4), mx, my, mz, 13, 13)
+            dp.propeller(P, dmat('#18191b', 0.0, 0.42), dmat('#5b5e63', 0.0, 0.45), mx, my + 14.5, mz, 111, 2,
+                         ang0=(0.35 if sx > 0 else -0.35) + (0.0 if mz > 0 else 1.2), chord=(12, 5.5), twist=(20, 7), tip=9, hub_r=7, hub_mat=dmat('#2a2b2e', 0.4, 0.4))
+    # rear feet under the battery
+    for sx in (-1, 1):
+        dp.slab_panel(P, black, (sx * 22, 28, -80), (12, 4, 30), r=1.8)
+    # Air 2S is smaller than the Air 3: scale the Air 3 layout to the official unfolded size 183 x 253 x 77 mm
+    S = np.array([253 / 326, 77 / 105.8, 183 / 258.8])
+    for _, _, m in P:
+        m.p = (np.asarray(m.p) * S).tolist()
+        n = np.asarray(m.n) / S
+        m.n = (n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]).tolist()
+    return P
+
+
+
+
 def drone_avata2():
     """DJI Avata 2, from the DJI Store front and three-quarter images: 185 x 212 x 64 mm. Four thin guard hoops around
     three-blade props, a narrow central body with the battery standing on top, camera in a grey frame with orange
@@ -971,6 +1019,7 @@ def shift(m, dx, dy, dz):
 
 
 DRONES = {
+    'dji-air-2s': dict(name='DJI Air 2S', build=drone_air2s, dims='180 × 97 × 77 mm（折疊）／ 183 × 253 × 77 mm（展開）'),
     'dji-air-3s': dict(name='DJI Air 3S', build=drone_air3, dims='214.19 × 100.63 × 89.17 mm（折疊）／ 266.11 × 325.47 × 106.00 mm（展開）'),
     'dji-avata-2': dict(name='DJI Avata 2', build=drone_avata2, dims='185 × 212 × 64 mm'),
     'dji-neo': dict(name='DJI Neo', build=drone_neo, dims='130 × 157 × 48.5 mm'),

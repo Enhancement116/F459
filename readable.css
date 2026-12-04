@@ -223,3 +223,13 @@ html:not(#_) body main.ft .ft-steps{grid-template-columns:repeat(3,minmax(0,1fr)
 @media(min-width:1921px){
 html:not(#_) body main.po.sys-page.tk{max-width:min(2000px,calc(1480px + (100vw - 1920px)*.75))}
 }
+
+/* Every content page uses the project overview's frame: full width, side padding max(24px, 2.6vw) */
+html:not(#_) body main.ft,html:not(#_) body main.tk,html:not(#_) body main.ga,html:not(#_) body main.tm{max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(24px,2.6vw)!important;padding-right:max(24px,2.6vw)!important}
+
+/* Phones: FAQ questions one per row so the question text has room */
+@media(max-width:640px){
+html:not(#_) body .tq-sec{grid-template-columns:minmax(0,1fr)}
+html:not(#_) body .tq-item .tq-take{font-size:24px;line-height:1.3}
+html:not(#_) body .tq-item li{grid-template-columns:30px minmax(0,1fr);padding:14px 16px}
+}

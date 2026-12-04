@@ -1,0 +1,225 @@
+/* Readable text: on a computer, small type is raised wherever the layout has room, short lines balance, and
+   paragraphs use the width they have. Loaded last on every page. */
+
+/* Headings and short items share their lines evenly instead of leaving one word alone */
+main h1,main h2,main h3,main h4,main .po-ch-kicker,main .sys-index li,main figcaption b{text-wrap:balance}
+main p,main li,main dd,main figcaption{text-wrap:pretty}
+/* Short card lines (one sentence) split evenly rather than leaving a word behind */
+main .f3-text,main .home-lead,main .ov-sc-line,main .tk-need p,main .ft-steps li>span{text-wrap:balance}
+
+@media(min-width:861px){
+/* ---- Shared pieces ---- */
+html:not(#_) body main .po-kicker,html:not(#_) body main .po-hero .po-kicker,html:not(#_) body .ft-hero .k{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .po-ch-kicker{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .po-viz-bar em{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .pbn-k{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .pbn-why{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .po-note,html:not(#_) body main .po-note a{font-size:max(15.5px,calc(6.2px + 0.7266vw))!important}
+html:not(#_) body main figure:not(.ft-shots figure) figcaption{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main figure figcaption>span,html:not(#_) body main figure figcaption .gt-s{font-size:inherit!important}
+html:not(#_) body main table td:not(.sys-bench td){font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main table th:not(.sys-bench th){font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main table th:not(.sys-bench th) small{font-size:max(13.5px,calc(5.4px + 0.6328vw))!important}
+html:not(#_) body main .po-trace b{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .po-trace:not(.tk-example .po-trace) p{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .po-ch-lead{max-width:min(100%,46em)}
+html:not(#_) body main .po-bridge-p:not(.tk-deep-in .po-bridge-p){font-size:max(16.5px,calc(6.6px + 0.7734vw))!important;max-width:min(100%,52em)}
+html:not(#_) body main .po-feat-sub{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .po-stats dt{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .po-stats p{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .po-level p{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .po-steps li p:not(.ps-big){font-size:max(16px,min(calc(6.4px + 0.75vw),1.6vh))!important}
+html:not(#_) body main .po-deep li,html:not(#_) body main .po-deep li b{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .po-hero-note{font-size:max(17.5px,calc(7.0px + 0.8203vw))!important}
+html:not(#_) body main .po-hero figcaption{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+
+/* ---- Home ---- */
+html:not(#_) body main .use.po-card li{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .rt-list li em{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .rt-list .rt-k{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .oc-meta{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .f3-text{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .f3-no{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .shot figcaption,html:not(#_) body main .build-step figcaption{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .slot-copy p{font-size:max(17.5px,calc(7.0px + 0.8203vw))!important}
+html:not(#_) body main .sky-note{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .globe-legend li b,html:not(#_) body main .globe-legend li span{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .globe-prn dd{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .globe-clock,html:not(#_) body main .globe-frame-tag{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+
+/* ---- Project overview ---- */
+html:not(#_) body main .po-hijack-ctrl small{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+
+/* ---- Core design ---- */
+html:not(#_) body main .cmp-cell span,html:not(#_) body main .cmp-cell .cm{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .cmp-cell .cmp-sub{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .sys-term-meta span{font-size:max(14px,calc(5.6px + 0.6562vw))!important}
+html:not(#_) body main .sys-dl-note{font-size:max(15.5px,calc(6.2px + 0.7266vw))!important}
+html:not(#_) body main .sys-load-chain i{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .sys-dl-line{font-size:max(13.5px,calc(5.4px + 0.6328vw))!important}
+html:not(#_) body main .sys-nmea-steps li p{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .sys-map-chips span{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .svx-cap p.d{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .sys-fuse-say{font-size:max(17.5px,calc(7.0px + 0.8203vw))!important}
+html:not(#_) body main .sys-load-k small,html:not(#_) body main .sys-bench-foot{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .sys-load-what{font-size:max(18px,calc(7.2px + 0.8438vw))!important}
+
+/* ---- Features ---- */
+html:not(#_) body main.ft dd,html:not(#_) body main .ft-out dd{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .ft-flow li{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .ft-steps li>span{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .ft-steps li>em{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .ft-src{font-size:max(13.5px,calc(5.4px + 0.6328vw))!important}
+html:not(#_) body main.ft figcaption span{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main.ft figcaption b{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+
+/* ---- Tech details ---- */
+html:not(#_) body main .po-eng-k{font-size:max(15px,min(calc(6.0px + 0.7031vw),1.5vh))!important}
+html:not(#_) body main .po-eng-steps b{font-size:max(15px,min(calc(6.0px + 0.7031vw),1.5vh))!important}
+html:not(#_) body main .po-eng-steps p{font-size:max(16px,min(calc(6.4px + 0.75vw),1.6vh))!important}
+html:not(#_) body main .tk-need p{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .tk-need em{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .tk-pipe-k{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .tk-gnss,html:not(#_) body main .tk-gnss a{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+
+/* ---- GNSS signals ---- */
+html:not(#_) body main .ga-sys-meta,html:not(#_) body main .ga-sys-meta span{font-size:max(15.5px,calc(6.2px + 0.7266vw))!important}
+html:not(#_) body main .ga-sys-n span{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .ga-sys-d{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .pspl-k{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .pspl p{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+
+/* ---- Team ---- */
+html:not(#_) body main .tm-card-tags:has(li:nth-child(4)) li{font-size:max(16px,calc(6.4px + 0.75vw))!important}
+html:not(#_) body main .tm-chip b{font-size:max(14px,calc(5.6px + 0.6562vw))!important}
+html:not(#_) body main .tm-chip span{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .tm-chips small{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .tm-co-k,html:not(#_) body main .tm-co-n{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .tm-role{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .tm-photo-src{font-size:max(14px,calc(5.6px + 0.6562vw))!important}
+html:not(#_) body main .tm-facts dd{font-size:max(17.5px,calc(7.0px + 0.8203vw))!important}
+html:not(#_) body main .tm-aff-line{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+
+/* ---- Round 3 ---- */
+html:not(#_) body main .tk-pipe li small{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .sys-term-meta span{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main .sys-dl-note,html:not(#_) body main .sys-dl-note span{font-size:max(16.5px,calc(6.6px + 0.7734vw))!important}
+html:not(#_) body main .rig-cap span{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .ov-sc-k{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main .ft-out dd span,html:not(#_) body main.ft dd span{font-size:inherit!important}
+html:not(#_) body main .tm-chips small{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+
+/* Core design, load scene: the dot field was 14 rows tall and pushed the title under the chapter rail.
+   More, smaller columns (same dots) and a wider explanation line let the whole scene fit the stage. */
+html:not(#_) body main .sys-load-dots{grid-template-columns:repeat(32,1fr)}
+html:not(#_) body main .sys-load-what{max-width:min(100%,60em)}
+
+/* Overview, impact scenes: the drawing is capped so the kicker clears the chapter rail */
+html:not(#_) body main .ov-sc-art{max-height:min(330px,calc(100vh - 470px))}
+html:not(#_).sys-motion body main .sys-scene--tk-eng .po-eng-viz canvas{max-height:calc(var(--sys-avail) - 370px)!important}
+
+/* ---- Equipment ---- */
+html:not(#_) body main figure.dev:not(.sel) figcaption b{font-size:max(17px,calc(6.8px + 0.7969vw))!important}
+html:not(#_) body main figure.dev figcaption span{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main figure.dev figcaption small{font-size:max(13.5px,calc(5.4px + 0.6328vw))!important}
+html:not(#_) body main figure.dev:not(.sel) figcaption small.cr,html:not(#_) body main figure.dev:not(.sel) figcaption small.cr a{font-size:max(12.5px,calc(5.0px + 0.5859vw))!important}
+html:not(#_) body main .brand-bar button{font-size:max(14.5px,calc(5.8px + 0.6797vw))!important}
+html:not(#_) body main .tb-note{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+html:not(#_) body main figure.link figcaption span{font-size:max(15.5px,calc(6.2px + 0.7266vw))!important}
+}
+
+/* Table cells sit in a sideways-scrolling wrapper, so they never need to split a word or a number ("1.023 Mcps") */
+main table td,main table th{overflow-wrap:normal}
+
+/* Phones and small tablets: the same idea, one step smaller */
+@media(max-width:860px){
+html:not(#_) body main .po-kicker,html:not(#_) body .ft-hero .k{font-size:14px!important}
+html:not(#_) body main .po-ch-kicker{font-size:15px!important}
+html:not(#_) body main .po-note,html:not(#_) body main .po-note a{font-size:14.5px!important}
+html:not(#_) body main .po-hero-note{font-size:15.5px!important}
+html:not(#_) body main table td:not(.sys-bench td),html:not(#_) body main table th:not(.sys-bench th){font-size:14px!important}
+html:not(#_) body main table th:not(.sys-bench th) small{font-size:12.5px!important}
+html:not(#_) body main .po-steps li p:not(.ps-big),html:not(#_) body main .po-trace p,html:not(#_) body main .po-eng-steps p,html:not(#_) body main .po-bridge-p:not(.tk-deep-in .po-bridge-p){font-size:15.5px!important}
+html:not(#_) body main .po-eng-steps b,html:not(#_) body main .po-eng-k{font-size:14px!important}
+html:not(#_) body main .tk-pipe li small{font-size:14px!important}
+html:not(#_) body main .po-stats dt{font-size:14px!important}
+html:not(#_) body main .sys-dl-note,html:not(#_) body main .sys-dl-note span{font-size:14px!important}
+html:not(#_) body main .sys-term-meta span{font-size:13.5px!important}
+html:not(#_) body main .sys-bar span,html:not(#_) body main .sys-bar em{font-size:14px!important}
+html:not(#_) body main .sys-dl-line{font-size:12px!important}
+html:not(#_) body main .sys-load-chain i{font-size:14.5px!important}
+html:not(#_) body main .use.po-card li,html:not(#_) body main .rt-list li em{font-size:15px!important}
+html:not(#_) body main .rt-list .rt-k{font-size:14px!important}
+html:not(#_) body main .globe-legend li b,html:not(#_) body main .globe-legend li span,html:not(#_) body main .globe-prn dd{font-size:14px!important}
+html:not(#_) body main.ft figcaption span{font-size:15.5px!important}
+html:not(#_) body main .ft-steps li>em{font-size:14px!important}
+html:not(#_) body main .ft-src{font-size:13px!important}
+html:not(#_) body main .tm-chip b{font-size:13.5px!important}
+html:not(#_) body main .tm-chip span,html:not(#_) body main .tm-chips small,html:not(#_) body main .tm-role{font-size:14.5px!important}
+html:not(#_) body main figure.dev figcaption span,html:not(#_) body main figure.link figcaption span{font-size:14.5px!important}
+html:not(#_) body main figure.dev figcaption small{font-size:13px!important}
+html:not(#_) body main figure.dev:not(.sel) figcaption small.cr,html:not(#_) body main figure.dev:not(.sel) figcaption small.cr a{font-size:12px!important}
+}
+/* Technical details, the side column beside each figure: on short computer screens the big number and its title share a row, so the column fits between the chapter rail and the bottom */
+@media(min-width:861px) and (max-height:920px){
+html:not(#_) body main .tk-core{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html:not(#_) body main .tk-core-side{gap:10px}
+html:not(#_) body main .tk-core-side .po-steps>li{grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline}
+html:not(#_) body main .tk-core-side .po-steps>li>:not(.ps-big):not(h3){grid-column:1/-1}
+html:not(#_) body main .tk-core-side .po-steps p:not(.ps-big),html:not(#_) body main .tk-core-side .po-trace p{font-size:15px!important;line-height:1.6!important}
+}
+/* Technical details, the specifications table: on short computer screens the rows sit closer and the closing paragraph runs wider, so the label above the title clears the chapter rail */
+@media(min-width:861px) and (max-height:920px){
+html:not(#_) body main .tk-specs .po-table td,html:not(#_) body main .tk-specs .po-table th{line-height:1.3;padding-top:3px;padding-bottom:3px}
+html:not(#_) body main .tk-specs .po-bridge-p{max-width:min(100%,64em)!important}
+}
+/* Technical details, the opening screen: on short computer screens the blocks sit closer, so the three requirement cards are not cut off at the bottom */
+@media(min-width:861px) and (max-height:920px){
+html.sys-motion:not(#_) body main .sys-stage.tk-hero{row-gap:14px}
+html:not(#_) body main .tk-hero .tk-pipe{margin-top:4px}
+html:not(#_) body main .tk-hero .tk-need{padding-top:16px;padding-bottom:16px}
+}
+/* Core design, the computing-load scene: on short computer screens the three counts sit side by side and the chain stays on one line, so the title clears the chapter rail and the last line is not cut off */
+@media(min-width:861px) and (max-height:920px){
+html:not(#_) body main .sys-load-chain i{font-size:15px!important}
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px;row-gap:12px}
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts>.sys-load-fact:nth-child(n+4){grid-column:1/-1}
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts>.sys-load-fact:nth-child(-n+3){grid-template-columns:minmax(0,1fr);align-content:start;row-gap:2px}
+}
+@media(min-width:861px) and (max-height:920px){
+html:not(#_) body main .sys-load-facts>.sys-load-fact:nth-child(4){row-gap:6px;margin-top:0}
+html:not(#_) body main .sys-load-facts>.sys-load-fact:nth-child(4) .sys-load-k{line-height:1.25}
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts>.sys-load-fact:nth-child(-n+3) .sys-load-k{line-height:1.3}
+}
+@media(min-width:861px) and (max-height:800px){
+html:not(#_) body main .tk-specs .po-table td,html:not(#_) body main .tk-specs .po-table th{line-height:1.2;padding-top:2px;padding-bottom:2px}
+}
+@media(min-width:861px) and (max-height:800px){
+html:not(#_) body main .sys-load-body{margin-top:10px!important}
+html:not(#_) body main .sys-load-field .sys-load-more{margin-top:0}
+}
+/* Technical details on narrow short screens (tablets on their side): the figure's caption runs to several lines, so the drawing above it gives up the room */
+@media(min-width:861px) and (max-width:1180px) and (max-height:920px){
+html.sys-motion:not(#_) body main .sys-scene--tk-core .tk-core-fig canvas,html.sys-motion:not(#_) body main .sys-scene--tk-core .tk-core-fig .tk-code-svg{max-height:calc(var(--sys-avail) - 250px)!important}
+}
+@media(min-width:861px) and (max-height:920px){
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts>.sys-load-fact:nth-child(-n+3) .sys-load-big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+html:not(#_) body main .sys-scene--load[data-step="3"] .sys-load-facts>.sys-load-fact:nth-child(-n+3) .sys-load-big>span{white-space:nowrap}
+}
+/* GNSS and team pages on wide screens: the column grows with the screen (1240px at 1280 wide, about 1560px at 1920) instead of leaving wide empty margins, and the text left at a fixed size grows with it */
+@media(min-width:1281px){
+html:not(#_) body main.po.ga,html:not(#_) body main.po.tm{max-width:min(1680px,calc(1240px + (100vw - 1280px)*.5))}
+html:not(#_) body main.po.tm .tm-aff2{max-width:min(1620px,calc(1180px + (100vw - 1280px)*.5))}
+html:not(#_) body main.po.ga .po-card p{font-size:max(17px,calc(10.2px + .53vw))}
+html:not(#_) body main.po.ga .po-hero-guide li,html:not(#_) body main.po.ga .ga-src li{font-size:max(18px,calc(10.8px + .5625vw))}
+html:not(#_) body main.po.tm .tm-lead,html:not(#_) body main.po.tm .tm-summary{font-size:max(18px,calc(10.8px + .5625vw))!important}
+}
+/* Features page on wide screens: the column grows the same way, and the opening steps stay three across */
+@media(min-width:1281px){
+html:not(#_) body main.ft{max-width:min(1620px,calc(1180px + (100vw - 1280px)*.5))}
+html:not(#_) body main.ft .ft-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Technical details on very wide screens (past 1920): the 1480px column keeps growing with the screen, so the larger text does not pile up in a narrow side column */
+@media(min-width:1921px){
+html:not(#_) body main.po.sys-page.tk{max-width:min(2000px,calc(1480px + (100vw - 1920px)*.75))}
+}

@@ -46,3 +46,11 @@ html body header nav .nav-menu a[aria-current=page]{color:#8affdd!important;back
 @media(max-width:420px){
   html body header nav>a,html body header nav .nav-group-btn{padding:0 5px!important;font-size:14px!important}
 }
+/* The narrowest phones (360px), where the nav also holds the reading-mode button: everything a little tighter, so nothing runs into the logo or EN */
+@media(max-width:380px){
+  html body header{padding-left:6px!important;padding-right:6px!important;gap:2px!important}
+  html body header .lang{padding:0 6px!important;font-size:14px!important}
+  html body header nav:has(.sys-mode){justify-content:flex-start!important}
+  html body header nav:has(.sys-mode)>a,html body header nav:has(.sys-mode) .nav-group-btn{padding:0 4px!important;font-size:12.5px!important;gap:2px!important}
+  html body header nav .sys-mode{padding:0 7px!important;font-size:11.5px!important;margin-left:2px!important}
+}

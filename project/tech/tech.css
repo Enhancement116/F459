@@ -195,7 +195,8 @@ html.sys-motion .sys-scene--tk-specs .po-table td,html.sys-motion .sys-scene--tk
 html.sys-motion .sys-scene--tk-specs .po-sub{margin:6px 0 0}
 html.sys-motion .sys-scene--tk-specs .po-bridge-p{margin:0}
 /* The hero fits one screen */
-html.sys-motion .po .sys-scene--hero>.sys-stage.tk-hero{display:grid;align-content:center;padding-top:var(--sys-top)}
+/* Starts below the header: project.css forces a small .po-hero padding with !important, so this must too */
+html.sys-motion .po .sys-scene--hero>.sys-stage.tk-hero{display:grid;align-content:safe center;padding-top:calc(var(--hdr-h,84px) + 16px)!important}
 /* Waveform chapter: the four signal figures as a 2 x 2 block beside the figure */
 .tk-core-side .po-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
 .tk-core-side .po-stats>div{min-width:0;padding:12px 14px}

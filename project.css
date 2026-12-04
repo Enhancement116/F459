@@ -947,8 +947,8 @@ html.pcn-locked{overflow:hidden}
 @media(max-width:620px){.ga-sys{grid-template-columns:1fr}}
 
 /* Team */
-.tm-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end}
-.tm-lead{margin:0;max-width:34em;font-size:18px;color:var(--body)}
+.tm-hero{grid-template-columns:1fr;align-items:end}
+.tm-lead{margin:0;max-width:48em;font-size:18px;color:var(--body)}
 .tm-aff{display:grid;gap:14px}
 .tm-aff-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--rule);background:#0b1c2e;text-decoration:none;transition:border-color .2s}
 .tm-aff-card:hover{border-color:var(--gold)}

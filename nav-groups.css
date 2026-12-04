@@ -1,7 +1,8 @@
 /* Header groups: 專案 ▾ / GNSS 訊號原理 / 實驗室 ▾. Loaded last on every page, so it wins over the older header rules. */
 html body header nav{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
+html body header nav>a{display:flex!important;align-items:center!important;line-height:1!important}
 html body header nav .nav-group{position:relative;display:flex;align-items:center;flex:none}
-html body header nav .nav-group-btn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:clamp(44px,2.9vw,54px);margin:0;padding:0 clamp(10px,1vw,20px);border:0;border-radius:999px;background:none;color:#c7d5e6;font:500 clamp(18px,1.25vw,24px)/1 'Noto Sans TC',sans-serif;white-space:nowrap;cursor:pointer;transition:color .2s}
+html body header nav .nav-group-btn{position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:clamp(44px,2.9vw,54px);margin:0;padding:0 clamp(10px,1vw,20px);border:0;border-radius:999px;background:none;color:#c7d5e6;font-family:inherit;font-size:clamp(18px,1.25vw,24px);font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:color .2s}
 html body header nav .nav-group-btn::after{content:"";width:.38em;height:.38em;margin-top:-.2em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .25s,margin .25s}
 html body header nav .nav-group-btn:hover,html body header nav .nav-group.is-current>.nav-group-btn,html body header nav .nav-group.is-open>.nav-group-btn{color:#fff}
 html body header nav .nav-group.is-open>.nav-group-btn::after{transform:rotate(225deg);margin-top:.2em}

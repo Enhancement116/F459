@@ -30,7 +30,7 @@
   copy.append(hud);
 
   const ghost = el('p', 'ms-ghost', 'SKY'); ghost.setAttribute('aria-hidden', 'true');
-  const tl = bi(el('p', 'ms-corner ms-corner--tl'), '<i>01</i>N 22.758° · E 120.338° · 高科大', '<i>01</i>N 22.758° · E 120.338° · NKUST');
+  const tl = bi(el('p', 'ms-corner ms-corner--tl'), '<i>01</i>N 22.758° · E 120.338° · 亞洲・高雄', '<i>01</i>N 22.758° · E 120.338° · Asia · Kaohsiung');
   const tr = el('p', 'ms-corner ms-corner--tr'); tr.innerHTML = '<i>02</i><span class="ms-clock">GPST —</span>';
   const bl = bi(el('p', 'ms-corner ms-corner--bl'), '<i>03</i>L1 1575.42 MHz · B1I 1561.098 MHz', '<i>03</i>L1 1575.42 MHz · B1I 1561.098 MHz');
   [ghost, tl, tr, bl].forEach(n => n.setAttribute('aria-hidden', 'true'));
@@ -42,17 +42,6 @@
     if (['6', '8'].includes(hero.dataset.hero)) clock.textContent = 'GPST ' + new Date(Date.now() + 18000).toISOString().slice(0, 19).replace('T', ' ');
   };
   setInterval(tick, 1000);
-
-  // ---- Preview switcher, only when the address names a variant (?hero=…). landing.js wires its buttons.
-  if (new URLSearchParams(location.search).has('hero')) {
-    const sw = el('div', 'hero-switch');
-    sw.append(bi(el('span'), '開場', 'Opening'));
-    [['3', '原版', 'Current'], ['4', '重現', 'Recreate'], ['5', '電影感', 'Cinematic'], ['6', '編輯式', 'Editorial'], ['7', '解碼終端', 'Decode'], ['8', '融合', 'Fusion']].forEach(([v, zh, en]) => {
-      const b = el('button'); b.type = 'button'; b.dataset.v = v;
-      b.innerHTML = `${v}<small data-zh="${zh}" data-en="${en}">${zh}</small>`; sw.append(b);
-    });
-    document.body.append(sw);
-  }
 
   // ---- Entrances, replayed whenever the variant (or language) changes.
   // What the "noise" spells while a line decodes: who made it, weighted F459 4 : NKUST 3 : CCE 2.
@@ -126,6 +115,7 @@
     const vh = innerHeight, gap = Math.max(14, vh * 0.02);
     const header = document.querySelector('header'), corners = [...hero.querySelectorAll('.ms-corner')].filter(n => n.offsetParent);
     const topLimit = Math.max(header ? header.getBoundingClientRect().bottom : 0, ...corners.map(n => n.getBoundingClientRect().bottom)) + gap;
+    const cap = hero.querySelector('.rig-cap'), capH = cap && getComputedStyle(cap).display !== 'none' ? cap.getBoundingClientRect().height + gap : 0;
     const obstacles = [hero.querySelector('.rig-cap'), document.querySelector('.hero-switch')]
       .filter(n => n && getComputedStyle(n).display !== 'none')
       .map(n => n.getBoundingClientRect()).filter(r => r.width && r.height);
@@ -150,9 +140,14 @@
       // Every line inside the block's width (the block's own scrollWidth also counts passing light sweeps from fx.js).
       const inside = bs => { const c = copy.getBoundingClientRect(); return bs.every(b => b.r <= c.right + 1 && b.l >= c.left - 1); };
       if (o === 'landscape') {
-        copy.style.top = (vh / 2 - (tb.offsetTop + tb.offsetHeight / 2)) + 'px';
+        // The whole block (prompt line to the button bar) sits centred in the space under the header.
+        const vis = parts.filter(p => p.offsetWidth);
+        const bt = Math.min(...vis.map(p => p.offsetTop)), bb = Math.max(...vis.map(p => p.offsetTop + p.offsetHeight));
+        copy.style.top = ((topLimit + vh - gap) / 2 - (bt + bb) / 2) + 'px';
         const bs = boxes();
-        return fitsLines && inside(bs) && !hits(bs) && Math.min(...bs.map(b => b.t)) >= topLimit + pinTop && Math.max(...bs.map(b => b.b)) <= vh + pinTop - gap;
+        // The satellite caption's text arrives later and only grows sideways, so landscape reserves its full height
+        // along the bottom instead of dodging its current width: the title keeps one size from the decode onwards.
+        return fitsLines && inside(bs) && Math.min(...bs.map(b => b.t)) >= topLimit + pinTop && Math.max(...bs.map(b => b.b)) <= vh + pinTop - gap - capH;
       }
       // Portrait: the bar from the bottom, lifted over whatever sits along the bottom edge; the text from the top.
       copy.style.top = topLimit + 'px';

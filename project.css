@@ -1580,3 +1580,7 @@ html.egg-glitch body{animation:egg-glitch .22s steps(3)}
 .tm-card-tags:has(li:nth-child(4)) li::after{display:none}
 .tm-card-tags li::after{display:none!important}.tm-card-tags:not(:has(li:nth-child(4))) li{white-space:normal;padding:10px 18px;gap:14px;font-size:clamp(16px,1.45vw,19px)}.tm-card-tags:not(:has(li:nth-child(4))) li::before{font-size:clamp(28px,2.6vw,38px)}
 .po .tm-card-name{font-family:Orbitron,"Noto Sans TC",sans-serif;letter-spacing:1.5px;font-size:clamp(24px,2.3vw,30px);overflow-wrap:anywhere}
+/* team cards with only a few focus items: keep the rows compact instead of stretching them to the tallest card */
+.tm-card-tags:not(:has(li:nth-child(4))){flex:0 0 auto;min-height:0;grid-auto-rows:auto;align-content:start}
+.tm-card-tags:not(:has(li:nth-child(4))) li{padding-top:12px;padding-bottom:12px}
+.tm-card-tags:not(:has(li:nth-child(4)))~.tm-chips{margin-top:18px!important}

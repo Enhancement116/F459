@@ -1,0 +1,36 @@
+/* Subpages share the home hero's look: full-page star-field shader (hero-sky.js), mint mono kicker with caret,
+   heavy white sans title with the scan-wipe reveal (site-hero.js), muted serif subline. */
+.sky-page{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;background:#04060c}
+html.sky-on body{background:#04060c}
+html.sky-on .sys-sky{display:none!important}
+html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>:is(.po-kicker,.tq-k){
+  font:600 clamp(15px,1.25vw,20px)/1.4 ui-monospace,'Cascadia Mono',Consolas,'Noto Sans TC',monospace;
+  letter-spacing:.06em;color:#8affdd;text-shadow:0 0 18px #5ef2c466;background:none;-webkit-text-fill-color:currentColor}
+html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>:is(.po-kicker,.tq-k)::after{
+  content:"";display:inline-block;width:.6em;height:1.1em;margin-left:4px;vertical-align:-.2em;background:#8affdd;animation:shCaret 1s steps(1) infinite}
+@keyframes shCaret{50%{opacity:0}}
+html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>h1{
+  position:relative;width:fit-content;max-width:100%;
+  font-family:'Noto Sans TC',sans-serif;font-weight:900;font-size:clamp(38px,5vw,88px);line-height:1.12;letter-spacing:-.01em;
+  color:#f4f9ff;-webkit-text-fill-color:#f4f9ff;background:none;text-shadow:0 2px 40px #000a;font-variant-east-asian:full-width}
+html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>:is(.po-hero-tag,.tq-lead,h1+p){
+  font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(19px,1.7vw,30px);line-height:1.6;letter-spacing:.04em;color:#ffffffa8}
+/* title reveal, same as the home title: wipe in behind a mint scan line, brief glow */
+html:not(#_) body h1.sh-reveal{animation:shWipe 650ms cubic-bezier(.45,0,.25,1) both,shLock .8s 650ms ease-out both}
+html:not(#_) body h1.sh-reveal::after{content:"";position:absolute;top:-4%;bottom:-4%;left:0;width:3px;border-radius:3px;pointer-events:none;translate:-100% 0;
+  background:linear-gradient(transparent,#8affdd 30%,#8affdd 70%,transparent);box-shadow:0 0 28px 8px #5ef2c455;animation:shScan 650ms cubic-bezier(.45,0,.25,1) both}
+@keyframes shWipe{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% -10% -30% -10%)}}
+@keyframes shScan{0%{left:0;opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shLock{0%,100%{text-shadow:0 2px 40px #000a}25%{text-shadow:0 0 60px #5ef2c4aa,0 0 12px #8affdd}}
+@media (prefers-reduced-motion:reduce){
+  html:not(#_) body h1.sh-reveal,html:not(#_) body h1.sh-reveal::after,
+  html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>:is(.po-kicker,.tq-k)::after{animation:none}
+  html:not(#_) body h1.sh-reveal::after{display:none}}
+@media (max-width:560px){html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>h1{font-size:clamp(30px,9vw,40px)}}
+/* hold the title hidden until the reveal starts; shows by itself after 2.5 s if the script never runs */
+@media (prefers-reduced-motion:no-preference){
+  html:not(#_) body :is(.po-hero-copy,.tk-hero-top,.tq-hero,.dv-head>div)>h1:not(.sh-reveal){animation:shHold .01s 2.5s both}}
+@keyframes shHold{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% -10% -30% -10%)}}
+/* chapter step bar hides while reading down; scrolling up brings it back (site-hero.js) */
+html.pcn-tuck .pcn-bar{opacity:0!important;transform:translateY(-100%)!important;pointer-events:none!important}
+.pcn-bar{transition:opacity .3s,transform .3s}

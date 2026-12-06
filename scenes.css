@@ -210,32 +210,32 @@ html.sys-motion .sys-scene--rig:not([data-step="0"]) .sys-rig-from{opacity:0;tra
 html.sys-motion .po .sys-scene--rig[data-step="0"] .po-viz-bar{opacity:0}
 .po-viz.svx>.sys-rig-from{grid-column:1/-1}
 /* As a stage: one more row per step, then the CPU limit */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center;align-items:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center;align-items:center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
 /* As a stage */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
 /* System page: GPS, then BeiDou, then the extra that sending both together takes, stacked as layers of dots */
 /* As a stage: the layers build up in turn, then CPU and GPU work the whole batch */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
 /* A narrow, tall stack so even the thin GPS layer has room for its label */
 /* System page workload: one field of dots that builds up, GPS, then BeiDou, then both together */
 /* As a stage */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
 /* Each layer joins the one before it: the GPS dots stay blue inside BeiDou's batch, and both stay inside the combined one */
 /* CPU: the batch is worked one dot at a time and ends right at the deadline */
 /* GPU: the same batch, almost all at once, in a seventh of the time */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
@@ -272,7 +272,7 @@ html.sys-motion .po .sys-scene--load .po-viz-bar em{display:none}
 .sys-load-lg::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lc)}
 .po .sys-load-cap{margin:0;font-size:clamp(13px,.9vw,16px);color:#9fb4c8}
 /* As a stage */
-html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .po .sys-scene--load .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .po .sys-scene--load .po-viz-bar{flex:none;justify-content:center;border:0;background:none;padding:0}
 html.sys-motion .po .sys-scene--load .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}
 html.sys-motion .sys-scene--load .sys-load-body{width:min(100%,calc(150 * var(--u)));margin-inline:auto}
@@ -379,7 +379,7 @@ html.sys-motion .po .sys-speed .sys-bench-foot{display:flex;justify-content:spac
 @media(min-width:900px){html.sys-motion .po .sys-speed .po-viz-bar{justify-content:center;text-align:center}}
 @media(min-width:900px){html.sys-motion .po .sys-speed .po-viz-bar span{font-size:clamp(24px,calc(3.2 * var(--u)),60px);line-height:1.3;font-weight:700}}
 /* Design page: the three-way comparison as one stage */
-html.sys-motion .po .sys-scene--cmp .sys-stage{display:flex;flex-direction:column;justify-content:center;align-items:center}
+html.sys-motion .po .sys-scene--cmp .sys-stage{display:flex;flex-direction:column;justify-content:safe center;align-items:center}
 html.sys-motion .po .sys-scene--cmp .sys-from{opacity:1;transform:none;text-align:center;margin-bottom:4px}
 .po .sys-cmp-h{margin:0 0 clamp(12px,1.6vw,24px);text-align:center;font-size:clamp(24px,calc(3.2 * var(--u)),60px)}
 html.sys-motion .po .sys-scene--cmp .po-cmp{width:min(100%,calc(150 * var(--u)));margin:0}
@@ -659,7 +659,7 @@ html.sys-motion .sys-scene--ant .sys-ant3d{max-height:calc(var(--sys-avail) * .6
 .po .sys-why-step b{font-size:clamp(19px,1.6vw,30px);line-height:1.3;color:#fff}
 .po .sys-why-step p{margin:0;font-size:clamp(16px,1.15vw,21px);line-height:1.65;color:#c7d5e6}
 /* As a stage: one step at a time, the picture builds up */
-html.sys-motion .sys-scene--why .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .sys-scene--why .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .sys-scene--why .sys-why-step{opacity:.28;transition:opacity .4s ease,border-color .4s ease,background .4s ease}
 html.sys-motion .sys-scene--why[data-step="0"] .sys-why-step--0,html.sys-motion .sys-scene--why[data-step="1"] .sys-why-step--1,html.sys-motion .sys-scene--why[data-step="2"] .sys-why-step--2{opacity:1;border-left-color:#8affdd;background:#0c2a4a55}
 html.sys-motion .sys-scene--why :is(.sys-why-ln,.sys-why-sg,.sys-why-sec){opacity:.12;transition:opacity .5s ease}
@@ -734,7 +734,7 @@ html.sys-motion .sys-scene--rt .sys-rt-art{max-height:calc(var(--sys-avail,70vh)
 .po .sys-rt-step b{font-size:clamp(20px,1.7vw,32px);line-height:1.3;color:#fff}
 .po .sys-rt-step p{margin:0;font-size:clamp(16px,1.2vw,22px);line-height:1.7;color:#c7d5e6}
 /* Stage: one step's words at a time; the map builds up */
-html.sys-motion .sys-scene--rt .sys-stage{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,26px)}
+html.sys-motion .sys-scene--rt .sys-stage{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(10px,2vh,26px)}
 html.sys-motion .sys-scene--rt .sys-rt-steps{display:grid}
 html.sys-motion .sys-scene--rt .sys-rt-step{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .5s ease}
 html.sys-motion .sys-scene--rt[data-step="0"] .sys-rt-step--0,html.sys-motion .sys-scene--rt[data-step="1"] .sys-rt-step--1,html.sys-motion .sys-scene--rt[data-step="2"] .sys-rt-step--2{opacity:1;transform:none}
@@ -817,7 +817,7 @@ html.sys-motion .sys-scene--rt.is-here[data-step="2"] .sys-rt-ray--7{animation-d
 .sys-ui-arrow{font-style:normal;font-size:clamp(28px,2.6vw,48px);color:#8affdd}
 .po .sys-ui-note{margin:0;font-size:clamp(13px,.95vw,17px);color:#9fb4c8}
 /* Stage: one step at a time */
-html.sys-motion .sys-scene--ui .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .sys-scene--ui .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 html.sys-motion .sys-scene--ui .sys-ui-body{position:relative}
 html.sys-motion .sys-scene--ui .sys-ui-shots>*{grid-area:1/1}
 html.sys-motion .sys-scene--ui .sys-ui-img{max-height:calc(var(--sys-avail,70vh) * .78);width:auto}
@@ -909,7 +909,7 @@ html.sys-motion .sys-scene--dl.is-here .sys-dl-step--2{animation-delay:.95s}
 html.sys-motion .sys-scene--dl.is-here .sys-dl-step--3{animation-delay:1.9s}
 html.sys-motion .sys-scene--dl.is-here .sys-dl-step--4{animation-delay:2.9s}
 @keyframes sysDlStep{0%,6%{opacity:0}8%,80%{opacity:1}86%,100%{opacity:0}}
-html.sys-motion .sys-scene--dl .sys-stage{display:flex;flex-direction:column;justify-content:center}
+html.sys-motion .sys-scene--dl .sys-stage{display:flex;flex-direction:column;justify-content:safe center}
 @media(max-width:899px){.sys-dl-term{min-height:150px}.sys-dl-lines{font-size:11px}.sys-dl-clock{font-size:26px}
   html.sys-motion .sys-scene--dl .sys-dl-side{padding:10px}html.sys-motion .sys-scene--dl .sys-dl-term{max-height:calc(var(--sys-avail,70vh) * .26)}}
 @media(max-width:899px){
@@ -1048,3 +1048,11 @@ html.sys-flow .sys-scene>.sys-stage :is(h1,h2,h3,.sys-kicker,.po-kicker){transla
 html.sys-flow .sys-scene>.sys-stage :is(p,ul,ol){translate:0 calc(var(--sd,0) * 70px)}
 html.sys-flow .sys-scene>.sys-stage :is(canvas,svg,img,.tk-code-svg){translate:0 calc(var(--sd,0) * 120px)}
 html.sys-flow .sys-stage *{transition-delay:0s!important}
+/* load scene, last step: the "why GPU" block lands under three rows; keep it inside one screen */
+@media(min-width:900px){
+html.sys-motion .sys-scene--load[data-step="3"] .sys-load-facts{gap:10px}
+html.sys-motion .sys-scene--load[data-step="3"] .sys-load-fact--3{margin-top:4px}}
+@media(min-width:900px) and (max-height:1150px){html.sys-motion .sys-scene--load .sys-load-fact--3{zoom:.85}}
+@media(min-width:900px) and (max-height:1000px){html.sys-motion .sys-scene--load .sys-load-fact--3{zoom:.72}}
+@media(min-width:900px) and (max-height:880px){html.sys-motion .sys-scene--load .sys-load-fact--3{zoom:.62}}
+@media(min-width:900px) and (max-height:780px){html.sys-motion .sys-scene--load .sys-load-fact--3{zoom:.55}}

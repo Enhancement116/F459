@@ -222,7 +222,7 @@
       } else if (phase !== 'swing') {
         g.strokeStyle = `rgba(94,242,196,${1 - pulse})`; g.lineWidth = 2.5 * dpr; g.beginPath(); g.arc(x, y, r + pulse * r * 3, 0, 7); g.stroke();
         g.fillStyle = '#5ef2c4'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#04060c'; g.lineWidth = 2 * dpr; g.stroke();
-        const label = phase === 'paris' ? L('巴黎・凱旋門', 'Paris · Arc de Triomphe') : L('高雄・高科大', 'Kaohsiung · NKUST');
+        const label = phase === 'paris' ? L('巴黎・凱旋門', 'Paris · Arc de Triomphe') : L('亞洲・高雄', 'Asia · Kaohsiung');
         g.fillStyle = '#04060ccc'; const tw = g.measureText(label).width + 16 * dpr; g.fillRect(x - tw / 2, y + r * 2, tw, W * 0.085);
         g.fillStyle = '#fff'; g.fillText(label, x, y + r * 2 + W * 0.012);
       }
@@ -402,9 +402,9 @@
   $$('.hero-switch [data-v]').forEach(b => b.addEventListener('click', () => setHero(b.dataset.v)));
   const params = new URLSearchParams(location.search);
   const setEarth = g => { hero.dataset.earth = g; $$('.hero-switch [data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g)); keepUrl(); };
-  const keepUrl = () => { try { history.replaceState(null, '', `?hero=${hero.dataset.hero}&bg=${hero.dataset.earth}${location.hash}`); } catch (e) {} };
+  const keepUrl = () => { if (/[?&](hero|bg)=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} };
   $$('.hero-switch [data-g]').forEach(b => b.addEventListener('click', () => setEarth(b.dataset.g)));
-  setHero(params.get('hero') || '3');
+  setHero('8');
   document.addEventListener('languagechange', () => setHero(hero.dataset.hero));
   setEarth(params.get('bg') || '1');
 

@@ -17,7 +17,7 @@ html body header nav .nav-group.is-open>.nav-menu{opacity:1;visibility:visible;t
   html body header nav .nav-group:hover>.nav-group-btn{color:#fff}
   html body header nav .nav-group:hover>.nav-group-btn::after{transform:rotate(225deg);margin-top:.2em}
 }
-html body header nav .nav-menu a,html body header nav .nav-menu a[aria-current=page]{display:flex!important;align-items:center;justify-content:flex-start!important;height:46px!important;min-height:0!important;margin:0!important;padding:0 16px!important;border-radius:12px;background:none!important;color:#c7d5e6;font-size:17px!important;white-space:nowrap;text-align:left}
+html body header nav .nav-menu a,html body header nav .nav-menu a[aria-current=page]{display:flex!important;align-items:center;justify-content:flex-start!important;height:clamp(46px,2.9vw,56px)!important;min-height:0!important;margin:0!important;padding:0 18px!important;border-radius:12px;background:none!important;color:#c7d5e6;font-size:clamp(17px,1.2vw,23px)!important;white-space:nowrap;text-align:left}
 html body header nav .nav-menu a:hover,html body header nav .nav-menu a:focus-visible{color:#fff;background:#8affdd14!important}
 html body header nav .nav-menu a[aria-current=page]{color:#8affdd!important;background:#8affdd14!important}
 
@@ -25,7 +25,7 @@ html body header nav .nav-menu a[aria-current=page]{color:#8affdd!important;back
 @media(min-width:861px){
   html body header .menu-toggle{display:none!important}
   html body header nav{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;translate:-50% -50%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
-  html body header nav>a,html body header nav>a[aria-current=page],html body header nav .nav-group-btn{height:clamp(44px,2.9vw,54px)!important;padding:0 clamp(14px,1.2vw,24px)!important;font-size:clamp(17px,1.25vw,24px)!important}
+  html body header nav>a,html body header nav>a[aria-current=page],html body header nav .nav-group-btn{height:clamp(44px,3.1vw,60px)!important;padding:0 clamp(14px,1.2vw,26px)!important;font-size:clamp(17px,1.45vw,28px)!important}
 }
 /* Phones and small tablets: the row fits beside the logo, and a group's menu drops down as a sheet across the screen */
 @media(max-width:860px){

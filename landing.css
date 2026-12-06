@@ -41,7 +41,7 @@ h1 .l1,h1 .l2{display:block}
 .hero-sub{margin:0;font-size:clamp(19px,1.7vw,27px);color:#dfe7f3}
 @keyframes fade{to{opacity:1}}
 /* The legend belongs to the Earth: it stays with it at the corner and fades out as soon as the reader scrolls. */
-.rig-cap{position:fixed;z-index:2;right:clamp(16px,4vw,48px);bottom:20px;margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--dim);pointer-events:none;opacity:calc(1 - var(--hs,0) * 3)}
+.rig-cap{position:fixed;z-index:2;right:clamp(14px,1.4vw,28px);bottom:14px;margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--dim);pointer-events:none;opacity:calc(1 - var(--hs,0) * 3)}
 .rig-keys{display:flex;align-items:center;gap:6px}
 #t-real-count{font-size:14px;color:#e6edf7}
 .rig-src{font-size:12px}
@@ -137,6 +137,8 @@ h1 .l1,h1 .l2{display:block}
 .shot{margin:0}
 .shot img{width:100%;border-radius:12px;border:1px solid #ffffff1f;box-shadow:0 30px 80px #000c}
 .shot--bare img{border:0;box-shadow:none;border-radius:0}
+/* 03 step pictures: no rotating light border (fx.js adds .fx-ring to every .po-viz; on these it read as a stray line). */
+.sc-build .shot > .fx-ring{display:none}
 .shot figcaption{margin-top:12px;font-size:15px;color:#9fb0c8}
 .use-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
 .use{display:flex;flex-direction:column;padding:28px 26px;border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(170deg,#0f2036cc,#08121fcc)}
@@ -362,12 +364,12 @@ p,li,em,figcaption{text-wrap:pretty}
    opening title alone, as on the original home page. */
 .rt-list b,.sky-head h2,.next-h{font-family:'Noto Sans TC',sans-serif;font-weight:900}
 .sc-hero .ht .t-m{line-height:1.12}
-/* Very wide screens: content keeps a readable column (about 1640px) centred, instead of spreading thin. */
+/* Very wide screens: content uses the width (small side margins), and is only held to a centred column past 2400px. */
 @media (min-width:1800px){
-  .sc-every,.sc-weak,.sc-build,.sc-next{padding-inline:calc((100vw - 1640px) / 2)}
-  .sc-sky{padding-inline:calc((100vw - 1800px) / 2)}
-  .sc-hero .hero-copy{left:calc((100vw - 1640px) / 2);width:1640px}
-  .rig-cap{right:calc((100vw - 1640px) / 2)}
+  :root{--wide-col:min(2400px,calc(100vw - 2 * clamp(16px,4vw,72px)))}
+  .sc-every,.sc-weak,.sc-build,.sc-next{padding-inline:calc((100vw - var(--wide-col)) / 2)}
+  .sc-sky{padding-inline:calc((100vw - var(--wide-col)) / 2)}
+  .sc-hero .hero-copy{left:calc((100vw - var(--wide-col)) / 2);width:var(--wide-col)}
 }
 @media (min-width:1800px){
   .sc-hero .ht .t-b{font-size:min(14.5vw,24vh,300px);white-space:nowrap}
@@ -432,3 +434,16 @@ html:lang(en) .sc-hero[data-hero="3"] .ht .t-m{letter-spacing:.02em}
   .sc-sky .globe-stage{height:auto!important;min-height:480px!important}
   .sc-sky .globe-panel{height:auto!important;overflow:visible!important}
 }
+
+/* ---------- 04 orbit cards (2026-12-05): four compact rows instead of tall, mostly empty tiles ---------- */
+html:not(#_) .sc-sky .orbit-cards{display:flex!important;flex-direction:column;flex:0 0 auto;gap:8px;min-height:0}
+html:not(#_) .sc-sky .orbit-card{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"code name go" "code meta go";column-gap:14px;row-gap:2px;align-items:center;justify-content:stretch;padding:12px 14px;border:1px solid #ffffff1c;border-left:3px solid var(--c);border-radius:10px;background:#0a1828cc}
+html:not(#_) .sc-sky .orbit-card:hover{background:#10243a}
+html:not(#_) .sc-sky .orbit-card[aria-pressed=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),#0a1828cc 70%);border-color:color-mix(in srgb,var(--c) 70%,transparent);border-left-color:var(--c);box-shadow:none}
+html:not(#_) .sc-sky .oc-code{grid-area:code;font-size:17px;min-width:3.4ch}
+html:not(#_) .sc-sky .oc-name{grid-area:name;font-size:15px;line-height:1.3}
+html:not(#_) body main .sc-sky .oc-meta{grid-area:meta;font-size:14px!important;color:#9fb6cc;line-height:1.35}
+html:not(#_) .sc-sky .orbit-card::after,html:lang(en) .sc-sky .orbit-card::after{grid-area:go;content:'›';margin:0;font-size:22px;line-height:1;opacity:.8}
+/* Cxx / Gxx as large as the names next to them */
+html:not(#_) body main .globe-prn dt{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
+@media(max-width:860px){html:not(#_) body main .globe-prn dt{font-size:14px!important}}

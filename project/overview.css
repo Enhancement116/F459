@@ -262,7 +262,7 @@ html:not(.sys-motion) .ov-price-n::after{content:""}
 .ov-sc-mover--phone{offset-path:path("M180 320H360V200H180V80")}
 .ov-sc-mover--ship{offset-path:path("M90 300C330 230 520 260 820 340");offset-rotate:auto}
 /* As a stage: one scene at a time, crossfading */
-html.sys-motion .sys-scene--impact .sys-stage{display:grid;align-content:center}
+html.sys-motion .sys-scene--impact .sys-stage{display:grid;align-content:safe center} /* safe: a tall card stays under the chapter bar */
 html.sys-motion .sys-scene--impact .ov-impact{gap:0}
 html.sys-motion .sys-scene--impact .ov-sc{grid-area:1/1;opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 html.sys-motion .sys-scene--impact[data-step="0"] .ov-sc--0,html.sys-motion .sys-scene--impact[data-step="1"] .ov-sc--1,html.sys-motion .sys-scene--impact[data-step="2"] .ov-sc--2{opacity:1;transform:none;pointer-events:auto}

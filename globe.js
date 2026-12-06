@@ -66,7 +66,7 @@
         GEO: {
           title: 'GEO｜地球靜止軌道',
           rows: [['高度', '35,786 km'], ['傾角', '≈ 0°（赤道上空）'], ['週期', '23 h 56 m，與地球自轉同步'], ['本日資料', 'real:北斗 C01–C04，定點約 140°E、80°E、110.5°E、160°E'], ['NKUST 現在可見', 'live:GEO']],
-          points: ['從地面看位置幾乎固定，NKUST 可長時間連續接收，天線不需追蹤大範圍移動。', '北斗 GEO 以 D2 導航電文（500 bps）播發，並附帶廣域差分與完好性資訊。', '限制：只位於赤道上空，緯度越高仰角越低；幾何幾乎不變，單靠 GEO 無法改善 DOP。']
+          points: ['從地面看位置幾乎固定，高雄可長時間連續接收，天線不需追蹤大範圍移動。', '北斗 GEO 以 D2 導航電文（500 bps）播發，並附帶廣域差分與完好性資訊。', '限制：只位於赤道上空，緯度越高仰角越低；幾何幾乎不變，單靠 GEO 無法改善 DOP。']
         },
         IGSO: {
           title: 'IGSO｜傾斜地球同步軌道',
@@ -86,7 +86,7 @@
       customSite: '自訂觀測點', sea: '海域',
       heroLive: (time, site, n, g, c) => `${EPH.date} UTC ${time}　${site} 上空可見 ${n} 顆衛星（GPS ${g}・北斗 ${c}）`,
       heroTeach: n => `教學示意　可見 ${n} 顆衛星`, visibleTitle: name => `${name} 可見衛星`,
-      bds: n => `北斗 ${n}`, gps: n => `GPS ${n}`, site: '國立高雄科技大學 · 台灣',
+      bds: n => `北斗 ${n}`, gps: n => `GPS ${n}`, site: '台灣',
       sourceReal: (g, c) => `廣播星曆 ${EPH.date}（DOY ${EPH.doy}）· GPS ${g} 顆＋北斗 ${c} 顆`,
       sourceTeach: '理想化星座 · GPS＋北斗',
       noteReal: '地球：Natural Earth 國界與海陸。衛星：每個時刻選用參考時間最接近的廣播星曆（GPS 每 2 小時、北斗每小時更新），方向依星曆計算，高度經壓縮顯示。夜側依當下太陽位置繪製。',
@@ -111,7 +111,7 @@
         GEO: {
           title: 'GEO | Geostationary orbit',
           rows: [['Altitude', '35,786 km'], ['Inclination', '≈ 0° (above the equator)'], ['Period', '23 h 56 m, synchronous with Earth'], ['Today\'s data', 'real:BeiDou C01–C04 at about 140°E, 80°E, 110.5°E, 160°E'], ['Visible from NKUST', 'live:GEO']],
-          points: ['Nearly fixed in the sky, so NKUST can receive continuously without tracking wide motion.', 'BeiDou GEO broadcasts the D2 navigation message (500 bps) with wide-area differential and integrity data.', 'Limits: only above the equator, so elevation drops at high latitudes; geometry barely changes, so GEO alone cannot improve DOP.']
+          points: ['Nearly fixed in the sky, so Kaohsiung can receive continuously without tracking wide motion.', 'BeiDou GEO broadcasts the D2 navigation message (500 bps) with wide-area differential and integrity data.', 'Limits: only above the equator, so elevation drops at high latitudes; geometry barely changes, so GEO alone cannot improve DOP.']
         },
         IGSO: {
           title: 'IGSO | Inclined geosynchronous orbit',
@@ -131,7 +131,7 @@
       customSite: 'Custom site', sea: 'Open sea',
       heroLive: (time, site, n, g, c) => `${EPH.date} UTC ${time} · ${n} satellites above ${site} (GPS ${g} · BeiDou ${c})`,
       heroTeach: n => `Teaching model · ${n} satellites visible`, visibleTitle: name => `Visible from ${name}`,
-      bds: n => `BeiDou ${n}`, gps: n => `GPS ${n}`, site: 'Kaohsiung, Taiwan',
+      bds: n => `BeiDou ${n}`, gps: n => `GPS ${n}`, site: 'Taiwan',
       sourceReal: (g, c) => `Broadcast ephemerides ${EPH.date} (DOY ${EPH.doy}) · ${g} GPS + ${c} BeiDou`,
       sourceTeach: 'Idealized constellation · GPS + BeiDou',
       noteReal: 'Earth: Natural Earth borders, land and ocean. Satellites: each moment uses the broadcast ephemeris with the nearest reference time (GPS every 2 h, BeiDou hourly); directions follow the ephemeris, altitude is compressed. Night side follows the Sun.',
@@ -469,7 +469,7 @@
   }
   // Short name for titles: city (or country) for a custom site.
   const siteName = () => {
-    if (!state.site.custom) return 'NKUST';
+    if (!state.site.custom) return document.documentElement.lang === 'en' ? 'Asia · Kaohsiung' : '亞洲・高雄';
     const p = place();
     return p && (p.city || p.country) || text[lang()].customSite;
   };
@@ -514,7 +514,7 @@
     ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.lineTo(x + 26, y); ctx.lineTo(x + 36, y - 20); ctx.stroke();
     // Site tag: a badge ("TW" for NKUST, "PIN" for a custom point), a name and a subtitle.
     const custom = state.site.custom;
-    const badge = custom ? 'PIN' : 'TW', name = custom ? placeLine() : 'NKUST';
+    const badge = custom ? 'PIN' : 'TW', name = custom ? placeLine() : siteName();
     const sub = custom ? coordText() : text[lang()].site;
     const nameFont = custom ? "700 14px 'Noto Sans TC', sans-serif" : "700 14px Orbitron, sans-serif";
     ctx.font = nameFont;
@@ -701,7 +701,7 @@
     (real ? state.sats : TEACH).forEach(s => counts[s.sys === 'G' || s.kind === 'GPS' ? 'GPS' : s.kind]++);
     renderBrief(real, counts);
     $('gp-visible-title').textContent = t.visibleTitle(siteName());
-    $('gp-site-coords').textContent = state.site.custom ? `${placeLine()} · ${coordText()}` : 'NKUST · 22.758°N 120.338°E';
+    $('gp-site-coords').textContent = state.site.custom ? `${placeLine()} · ${coordText()}` : `${siteName()} · 22.758°N 120.338°E`;
     root.querySelectorAll('[data-count]').forEach(el => { el.textContent = counts[el.dataset.count]; });
     $('globe-source').textContent = state.error ? t.failed : real ? t.sourceReal(counts.GPS, state.sats.length - counts.GPS) : state.mode === 'real' ? t.loading : t.sourceTeach;
     $('globe-note').textContent = real ? t.noteReal : t.noteTeach;
@@ -757,7 +757,7 @@
       };
       layers.imagery.addTo(map);
       L.circleMarker([LAT0, LON0], { radius: 7, color: '#8affdd', weight: 2, fillColor: '#c8fff1', fillOpacity: 0.9 })
-        .addTo(map).bindTooltip('TW · NKUST 國立高雄科技大學', { permanent: true, direction: 'right', className: 'nkust-tip' });
+        .addTo(map).bindTooltip('TW · 亞洲・高雄 Asia · Kaohsiung', { permanent: true, direction: 'right', className: 'nkust-tip' });
       // Wheel-out at the minimum zoom leaves the map.
       map.getContainer().addEventListener('wheel', e => {
         if (!wheelActive) { showScrollHint(); return; }

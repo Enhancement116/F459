@@ -584,5 +584,5 @@
   // Reveal on scroll, as on the project page.
   document.documentElement.classList.add('po-js');
   const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 });
-  document.querySelectorAll('.ga-sys, .ga-src').forEach(el => io.observe(el));
+  document.querySelectorAll('.ga-sys, .ga-src, .po-table-wrap, .po-eqs, .po-bounds, .po-steps, .po-stats').forEach(el => io.observe(el));
 })();

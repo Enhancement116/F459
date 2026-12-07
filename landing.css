@@ -447,3 +447,42 @@ html:not(#_) .sc-sky .orbit-card::after,html:lang(en) .sc-sky .orbit-card::after
 /* Cxx / Gxx as large as the names next to them */
 html:not(#_) body main .globe-prn dt{font-size:max(15px,calc(6.0px + 0.7031vw))!important}
 @media(max-width:860px){html:not(#_) body main .globe-prn dt{font-size:14px!important}}
+
+/* ---------- RWD (2026-12-07): below 1101px the desktop grid areas must not carry over, or the orbit list is squeezed into a ~100px column ---------- */
+@media (max-width:1100px){
+  html:not(#_) .sc-sky .globe-panel{grid-template-areas:none!important}
+  html:not(#_) .sc-sky .globe-panel>*{grid-area:auto!important}
+}
+
+/* ---------- Home density (2026-12-07): less empty space, larger type ---------- */
+html:not(#_) body main .sc-every{padding-top:9vh;padding-bottom:7vh}
+html:not(#_) body main .every-head{margin-bottom:5vh}
+html:not(#_) body main .sc-weak{padding-block:7vh;gap:4vw}
+html:not(#_) body main .sc-build{padding-top:9vh;padding-bottom:6vh}
+html:not(#_) body main .build-head{margin-bottom:7vh}
+html:not(#_) body main .sc-next{padding-block:8vh 7vh}
+html:not(#_) body main .kicker{font-size:clamp(18px,1.6vw,24px)}
+html:not(#_) body main .kicker .kn{font-size:clamp(48px,4.4vw,72px)}
+html:lang(zh-Hant) body main .vt,html:not(:lang(en)) body main .vt{font-size:clamp(46px,7.6vh,88px)}
+html:not(:lang(en)) body main .weak-title{font-size:clamp(36px,5.6vh,64px)}
+html:lang(en) body main .vt{font-size:clamp(40px,5.2vw,84px)}
+html:not(#_) body main .sc-every .dual-side>b{font-size:clamp(48px,5.6vw,96px)}
+html:not(#_) body main .sc-every .dual-side>p{font-size:clamp(19px,1.5vw,24px)}
+html:not(#_) body main .sc-weak .f3-text{font-size:clamp(18px,1.35vw,22px)}
+html:not(#_) body main .sc-weak .f3-no{font-size:clamp(17px,1.25vw,20px)}
+html:not(#_) body main .sc-build .slot-lead{font-size:clamp(20px,1.6vw,26px)}
+html:not(#_) body main .sc-build p:not(.kicker):not(.slot-lead):not(.step-no){font-size:clamp(17px,1.3vw,21px)}
+html:not(#_) body main .sc-sky .sky-head h2{font-size:clamp(28px,3.2vw,52px)}
+html:not(#_) body main .next-h{font-size:clamp(28px,3.4vw,54px)}
+html:not(#_) body main .sc-next .next-list b{font-size:clamp(19px,1.6vw,26px)}
+@media (max-width:600px){
+  html:not(#_) body main .sc-every{padding-top:8vh}
+  html:not(:lang(en)) body main .vt{font-size:clamp(40px,11vw,56px)}
+  html:not(:lang(en)) body main .weak-title{font-size:clamp(36px,10vw,52px)}
+}
+/* route (05): no black halo rings over the Earth; line stops at the first and last dot */
+html:not(#_) body main .rt-line{left:11px;right:calc(100% / 6 - 11px);top:calc(14px * 1.6 + 24px)}
+html:not(#_) body main .rt-dot{box-shadow:none;background:#04060ccc;backdrop-filter:blur(2px)}
+html:not(#_) body main .rt-list a:hover .rt-dot{box-shadow:0 0 18px #8affdd}
+html:not(#_) body main .rt-k{font-size:14px}
+html:not(#_) body main .rt-list em{font-size:15px}

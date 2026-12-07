@@ -747,6 +747,8 @@
   const headerEl = $('header');
   if (headerEl && $('#language')) makeMode('sys-mode--head', headerEl, $('#language'));
   if ($('#site-nav')) makeMode('sys-mode--menu', $('#site-nav'));
+  // Phones: the header row has no room for it, so a copy floats at the bottom right beside the step controls (CSS shows one or the other).
+  makeMode('sys-mode--float', document.body);
   document.addEventListener('languagechange', () => setTimeout(labels));
   labels();
 

@@ -10,7 +10,8 @@
   // Readers can turn the stages off and read the page as a normal document; the choice is remembered.
   const MODE_KEY = 'f459-reading';
   let plain = false;
-  try { plain = localStorage.getItem(MODE_KEY) === 'plain'; } catch (e) {}
+  let fitChecked = false; // set once the reader picks a mode, or once the page has been switched to a normal document because a stage does not fit
+  try { const m = localStorage.getItem(MODE_KEY); plain = m === 'plain'; fitChecked = !!m; } catch (e) {}
   const motion = () => media.matches && !plain;
   // A page can ask for continuous flow (<html data-flow="continuous">): the wheel scrolls freely with
   // inertia instead of stepping, and every stage fades and moves in proportion to the scroll.
@@ -727,6 +728,7 @@
       ? (scenes.find(sc => { const r = sc.stage.getBoundingClientRect(); return r.top <= innerHeight * 0.4 && r.bottom > innerHeight * 0.4; }) || scenes.find(sc => sc.stage.getBoundingClientRect().bottom > top + 40))
       : $('.sys-scene.is-here');
     plain = !plain;
+    fitChecked = true;
     try { localStorage.setItem(MODE_KEY, plain ? 'plain' : 'guided'); } catch (e) {}
     sync();
     labels();
@@ -849,4 +851,33 @@
   media.addEventListener('change', sync);
   split();
   sync();
+
+  // A stage whose text runs past the bottom of the screen (common on phones) cannot be read in guided mode.
+  // Unless the reader has picked a mode, such a page opens as a normal document; the mode button still switches back.
+  const tooTall = () => scenes.some(sc => {
+    const st = sc.stage;
+    if (st.clientHeight < 200) return false; // not laid out (yet)
+    const top = st.getBoundingClientRect().top;
+    const lim = st.clientHeight + 24;
+    for (const e of st.querySelectorAll('*')) {
+      if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (e.closest('.sys-term-roll, .sr-only, [aria-hidden="true"]')) continue;
+      const r = e.getBoundingClientRect();
+      if (!r.height || r.bottom - top <= lim || getComputedStyle(e).visibility === 'hidden') continue;
+      // steps that fade in later still count; text cut by a small box (a ticker) that itself sits inside the stage does not
+      let shown = true;
+      for (let x = e; x && x !== st; x = x.parentElement) {
+        const cs = getComputedStyle(x);
+        if (x !== e && cs.overflow !== 'visible') { const b = x.getBoundingClientRect(); if (b.bottom - top <= lim && b.height < st.clientHeight * 0.4) { shown = false; break; } }
+      }
+      if (shown) return true;
+    }
+    return false;
+  });
+  const checkFit = () => {
+    if (fitChecked || plain || !motion()) return;
+    if (tooTall()) { fitChecked = true; plain = true; sync(); labels(); }
+  };
+  const fitLater = () => setTimeout(checkFit, 300);
+  if (document.readyState === 'complete') fitLater(); else addEventListener('load', fitLater, { once: true });
 })();

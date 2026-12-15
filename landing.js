@@ -155,7 +155,7 @@
   // The third loops: Kaohsiung, then a swing across the globe, then the Arc de Triomphe in Paris.
   const phones = $$('.ph-screen');
   let land = null;
-  if (window.d3 && window.topojson && window.GnssOrbit) GnssOrbit.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(topo => {
+  if (window.d3 && window.topojson && window.GnssOrbit) GnssOrbit.json((matchMedia('(max-width:760px)').matches ? 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json' : 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json')).then(topo => {
     land = topojson.feature(topo, topo.objects.land);
   }).catch(() => {});
   const HOME = [120.3382, 22.7584], PARIS = [2.2950, 48.8738];

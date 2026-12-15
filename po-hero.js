@@ -20,7 +20,7 @@
   // data-palette="orbit" colours satellites as the live globe does: GPS orange, BeiDou by orbit class.
   const ORBIT_PAL = { GPS: '#ff9f7a', MEO: '#70e3ed', IGSO: '#bd9aff', GEO: '#f6c775' };
   const colourOf = s => opt.palette === 'orbit' ? (s.sys === 'G' ? ORBIT_PAL.GPS : ORBIT_PAL[s.recs[0].eph.kind] || ORBIT_PAL.MEO) : s.sys === 'G' ? '#70b7ff' : '#f6c775';
-  const WORLD_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
+  const WORLD_URL = (matchMedia('(max-width:760px)').matches ? 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json' : 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json');
   const RE = 6378137, K = 0.231, D2R = Math.PI / 180;
   const LAT0 = 22.75843215402263, LON0 = 120.33823886027615; // NKUST
   const VIEW_LAT = -14, VIEW_LON = 124;                         // NKUST sits near the upper limb

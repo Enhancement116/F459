@@ -16,7 +16,7 @@
   const DATA_DIR = (root && root.dataset.data) || 'data/';
   const MANIFEST_URL = DATA_DIR + 'latest.json';
   const EPH = { date: '', doy: '' };
-  const WORLD_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
+  const WORLD_URL = (matchMedia('(max-width:760px)').matches ? 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json' : 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json');
   const RE = 6378137;
   const LAT0 = 22.75843215402263, LON0 = 120.33823886027615; // NKUST
   const D2R = Math.PI / 180;
